@@ -20,6 +20,7 @@ A collection of links to awesome roc things.
 - [Karakatiza666/roc-base58](https://github.com/Karakatiza666/roc-base58): Base58 encoding and decoding with the Bitcoin alphabet
 - [Karakatiza666/roc-cbor](https://github.com/Karakatiza666/roc-cbor): CBOR encoding and decoding with derived readers and writers
 - [Karakatiza666/roc-jwt](https://github.com/Karakatiza666/roc-jwt): Decode JSON Web Tokens, check `alg` and claims, and select keys from a JWK Set (bring your own crypto)
+- [Karakatiza666/roc-mcp-sdk](https://github.com/Karakatiza666/roc-mcp-sdk): Write Model Context Protocol (MCP) servers: tools, resources, prompts and requests to the client, over stdio on any platform
 - [Karakatiza666/roc-semver](https://github.com/Karakatiza666/roc-semver): Semantic Versioning 2.0.0 versions and npm/Cargo-style version ranges
 - [Karakatiza666/roc-s2-geometry](https://github.com/Karakatiza666/roc-s2-geometry): Port of Google's S2 Geometry Library: spherical geometry and hierarchical cell IDs for spatial indexing
 - [Karakatiza666/roc-tar](https://github.com/Karakatiza666/roc-tar): Streaming tar archive reader (ustar, pax, GNU long names)
