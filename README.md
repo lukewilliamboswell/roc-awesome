@@ -68,6 +68,7 @@ A collection of links to awesome roc things.
 
 ## Roc Platforms
 
+- [D35P4C1T0/rocboy](https://github.com/D35P4C1T0/rocboy): A cycle-accurate Game Boy (DMG) and Game Boy Color (CGB) emulator written
 - [grayrest/roc-tower-platform](https://github.com/grayrest/roc-tower-platform): Web servers with pure handlers, built on Rust's hyper/Tower and SQLite
 - [GW-Jack/concave](https://github.com/GW-Jack/concave): A Convex-style Roc platform for building reactive, scale-to-zero web applications
 - [lukewilliamboswell/basic-ssg](https://lukewilliamboswell.github.io/basic-ssg/): Static Site Generation
