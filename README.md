@@ -113,6 +113,7 @@ Glue scripts generate the host-side bindings for a platform in a given language.
 
 ## Roc Applications / Showcases
 
+- [hassox/termigan](https://github.com/hassox/termigan): Standalone browser terminal viewer with a pure Roc WebAssembly VT core (zero imports), Canvas 2D renderer, mirror/fit scaling, and HTML Popover expansion
 - [lukewilliamboswell/aoc](https://github.com/lukewilliamboswell/aoc): Advent of Code puzzle solutions 🎄
 - [thebrandonlucas/kai](https://github.com/thebrandonlucas/kai): A friendly CLI frontend for Nix and reproducible systems
 - [roc.lynrummy.com](https://roc.lynrummy.com/): Steve Howell's portfolio of Roc apps, written with Claude, ranges from animated shorts and browser games to a BASIC interpreter, an online book that teaches Roc through a real program, and a live chat server built on his roc-markdown and roc-syntax-color packages. The write-ups show where Roc's types and pure functions carried the design, and how Roc works alongside Zig, WebAssembly and JavaScript.
