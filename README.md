@@ -7,6 +7,8 @@ A collection of links to awesome roc things.
 - **Language Reference** [docs/langref](https://github.com/roc-lang/roc/tree/main/docs/langref)
 - **Exercism Track** [exercism.org/tracks/roc](https://exercism.org/tracks/roc)
 
+> Note: I highly recommend you checkout [roc-star](https://lukewilliamboswell.github.io/roc-star/) for Roc correctness and performance tooling.
+
 ## Roc Packages
 
 - [grayrest/roc-regex](https://github.com/grayrest/roc-regex): Regular expressions
@@ -72,7 +74,7 @@ A collection of links to awesome roc things.
 - [grayrest/roc-tower-platform](https://github.com/grayrest/roc-tower-platform): Web servers with pure handlers, built on Rust's hyper/Tower and SQLite
 - [GW-Jack/concave](https://github.com/GW-Jack/concave): A Convex-style Roc platform for building reactive, scale-to-zero web applications
 - [lukewilliamboswell/basic-ssg](https://lukewilliamboswell.github.io/basic-ssg/): Static Site Generation
-- [lukewilliamboswell/roc-fuzz](https://github.com/lukewilliamboswell/roc-fuzz): Fuzz testing for Roc code
+- [lukewilliamboswell/roc-star]([https://github.com/lukewilliamboswell/roc-star): Correctness and Performance tooling for pure Roc code
 - [lukewilliamboswell/roc-gui](https://github.com/lukewilliamboswell/roc-gui): Experimental cross-platform GUI using GPUI
 - [lukewilliamboswell/roc-native-android](https://github.com/lukewilliamboswell/roc-native-android): Native Android apps
 - [lukewilliamboswell/roc-native-macos](https://github.com/lukewilliamboswell/roc-native-macos): Native macOS applications
