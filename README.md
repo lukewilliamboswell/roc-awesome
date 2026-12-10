@@ -64,6 +64,7 @@ A collection of links to awesome roc things.
 - [niclas-ahden/roc-xml](https://github.com/niclas-ahden/roc-xml): Simple XML generation
 - [niclas-ahden/roc-zip](https://github.com/niclas-ahden/roc-zip): Create and extract basic ZIP archives in Roc
 - [obust/terrocotta](https://github.com/obust/terrocotta): GUI library with a Clay-style layout engine and MVU architecture, rendering via roc-ray
+- [phagenlocher/roc-color](https://github.com/phagenlocher/roc-color): Colors for the terminal
 - [roc-lang/http](https://github.com/roc-lang/http): HTTP client
 - [roc-lang/path](https://github.com/roc-lang/path): OS filesystem path manipulation
 - [roc-lang/unicode](https://github.com/roc-lang/unicode): Unicode text processing (grapheme clusters, code points)
