@@ -197,6 +197,39 @@
 
     Other sections cover questions that go beyond syntax. Look under numbers for overflow and division by zero, or under expressions for how Roc keeps track of references and when it can reuse memory.
 
+- url: "https://github.com/lukewilliamboswell/roc-graph-layout#mermaid-diagrams"
+  kind: "package"
+  title: "Mermaid"
+  summary: "Render Mermaid text diagrams as standalone SVG files in Roc."
+  tags: ["visualization", "graphics", "documents"]
+  keywords: ["flowchart", "sequence", "class", "state", "entity-relationship", "uml"]
+  source: "https://github.com/lukewilliamboswell/roc-graph-layout/tree/main/package-mermaid"
+  examples: "https://github.com/lukewilliamboswell/roc-graph-layout/blob/main/examples/mermaid_svg/main.roc"
+  description: |-
+    A documentation generator can take the text from a Mermaid code block and turn it into an image for a web page or manual. For example, `flowchart LR` draws a flowchart from left to right. The program below prints an SVG with two boxes and an arrow between them.
+
+    The package also draws sequence, class, state and entity relationship diagrams. It reports unsupported syntax so you can show the author which part of the diagram needs attention. If you have your own renderer, `Mermaid.draw` returns outlines and text.
+
+    Choose the `mermaid` package from the roc-graph-layout release. The same release includes a separate `layout` package for positioning nodes and routing edges.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        mermaid: "<Mermaid URL>",
+    }
+
+    import pf.Stdout
+    import mermaid.Mermaid
+
+    main! : List(_) => Try({}, _)
+    main! = |_args| {
+        match Mermaid.svg("flowchart LR\n  A[Draft] --> B[Publish]\n") {
+            Ok(svg) => Stdout.line!(svg)
+            Err(problems) => Err(MermaidProblems(problems))
+        }
+    }
+    ```
+
 - url: "https://github.com/roc-lang/path"
   kind: "package"
   title: "path"
@@ -368,6 +401,19 @@
     ASCII is a small character set that includes English letters, digits and common punctuation. Each character occupies exactly one byte. That makes byte positions useful when a format defines fields by their width. In an ASCII record with an eight-character ID, for example, the next field starts eight bytes in.
 
     Use these types when the input format guarantees ASCII. For text people enter, including names and addresses, Roc’s built-in `Str` supports the full range of Unicode through UTF-8.
+
+- url: "https://github.com/lukewilliamboswell/roc-automation"
+  kind: "resource"
+  title: "roc-automation"
+  summary: "GitHub Actions and a guide for testing, documenting and releasing Roc packages and platforms."
+  tags: ["automation", "ci", "github", "publishing", "tools"]
+  keywords: ["workflows", "blueprint", "nightly", "documentation"]
+  docs: "https://lukewilliamboswell.github.io/roc-automation/"
+  examples: "https://github.com/lukewilliamboswell/roc-automation/tree/main/examples/pure-package"
+  description: |-
+    When you publish a Roc package, you want the examples in the release to work with the archive your users download. The package starter shows how to bundle the code, run examples against that bundle and publish the files you tested.
+
+    The manual walks through the repository layout and explains which tasks run on pull requests, on release and against nightly compilers. You can also use individual actions to set up Blueprint or turn Markdown and AsciiDoc into a documentation site and a PDF.
 
 - url: "https://github.com/Karakatiza666/roc-base58"
   kind: "package"
@@ -544,14 +590,43 @@
 - url: "https://github.com/lukewilliamboswell/roc-graph-layout"
   kind: "package"
   title: "roc-graph-layout"
-  summary: "Graph layouts for custom renderers and a Mermaid diagram renderer for SVG."
+  summary: "Position nodes and route edges for dependency graphs, trees and network diagrams."
   tags: ["visualization", "graphics", "layout"]
+  keywords: ["layered", "radial", "force-directed", "routing", "flowchart"]
   docs: "https://lukewilliamboswell.github.io/roc-graph-layout/docs/"
   examples: "https://lukewilliamboswell.github.io/roc-graph-layout/"
   description: |-
-    For a dependency diagram, supply the boxes you're drawing and the connections between them. The layout package returns each box's center and a route for each connecting line. The routes end at box boundaries so arrowheads stay visible. Try a layered layout for dependencies or a radial layout for a tree in the browser demo.
+    To draw a build pipeline, give each step a box and connect the steps in the order they run. The layered layout puts independent steps side by side. It returns the center of each box, a path for each arrow and the bounds of the whole drawing. Your renderer decides how to draw them.
 
-    If your input is a text diagram in Mermaid syntax, the companion package can turn it into a standalone SVG with `Mermaid.svg`. That works well for diagrams in generated documentation.
+    The browser demo lets you change the graph and inspect the coordinates alongside the SVG. Try a radial tree for an organization chart or a force-directed layout to see clusters in a network.
+
+    This example uses the `layout` package to find the positions of two connected boxes. The first position belongs to the first node in the input.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        layout: "<roc-graph-layout URL>",
+    }
+
+    import pf.Stdout
+    import layout.Layered
+
+    main! : List(_) => Try({}, _)
+    main! = |_args| {
+        nodes = [{ width: 90, height: 40 }, { width: 90, height: 40 }]
+        edges = [{ from: 0, to: 1 }]
+        input = { ..Layered.default_input, graph: { nodes, edges } }
+        match Layered.layout(input, Layered.default_settings, Layered.default_run) {
+            Err(problems) => Err(LayoutProblems(problems))
+            Ok(result) => {
+                for point in result.layout.positions {
+                    Stdout.line!("(${point.x.to_str()}, ${point.y.to_str()})")?
+                }
+                Ok({})
+            }
+        }
+    }
+    ```
 
 - url: "https://cdn.jasperwoudenberg.com/gregorian.html"
   kind: "package"
@@ -851,6 +926,19 @@
 
     The result is a list of bytes. A command-line app can write it to disk and a web server can send it as a response. The gallery pairs completed documents with the Roc source that produced them.
 
+- url: "https://github.com/lukewilliamboswell/roc-pdf-bindings"
+  kind: "resource"
+  title: "roc-pdf-bindings"
+  summary: "Generate PDFs from JavaScript, TypeScript or Python using roc-pdf compiled to WebAssembly."
+  tags: ["bindings", "documents", "wasm"]
+  keywords: ["npm", "browser", "node", "reports"]
+  docs: "https://github.com/lukewilliamboswell/roc-pdf-bindings#documentation"
+  examples: "https://github.com/lukewilliamboswell/roc-pdf-bindings/blob/main/npm/README.md#a-first-document"
+  description: |-
+    A browser app can offer a downloadable report and a Python service can produce the same report overnight. Both bindings run the same Roc renderer. You describe the document with headings, paragraphs, tables and images, then save or send the PDF bytes it returns.
+
+    The npm package and Python wheel include the renderer, so you can use them without installing Roc. The repository has a first-document example for each language and a reference for the shared JSON format. The bindings are experimental and that format can change between releases.
+
 - url: "https://github.com/niclas-ahden/roc-pg"
   kind: "package"
   title: "roc-pg"
@@ -1139,6 +1227,18 @@
     A date on an invoice, an exact timestamp and a span of time have different meanings. The package gives them separate types. You can calculate when a payment falls due or schedule a weekly meeting across clock changes.
 
     For a booking calendar, subtract busy intervals from opening hours to find the remaining free slots. A room open between 9 am and 5 pm with a booking between 10 am and noon has two gaps. A booking includes its start and excludes its end, so another meeting can begin at noon.
+
+- url: "https://github.com/lukewilliamboswell/roc-time/tree/main/tzdb"
+  kind: "package"
+  title: "roc-time-tzdb"
+  summary: "Look up IANA time zone rules by name for use with roc-time."
+  tags: ["date-time", "scheduling"]
+  keywords: ["timezone", "daylight-saving", "dst", "utc"]
+  examples: "https://github.com/lukewilliamboswell/roc-time/blob/main/examples/staffing/main.roc"
+  description: |-
+    A nurse starts a shift at 10 pm in Melbourne and finishes at 6 am. On a night when the clocks change, that shift can last seven or nine hours. The staffing example uses the rules for `Australia/Melbourne` to work out the elapsed time.
+
+    Add the `zones` package alongside `time`. Look up a name with `Database.get` and pass the result to `ZoneRules.from_database`. The rules travel with your app, so it can resolve local times offline. If you already have a fixed UTC offset, the core roc-time package is enough.
 
 - url: "https://github.com/Karakatiza666/roc-toml"
   kind: "package"
