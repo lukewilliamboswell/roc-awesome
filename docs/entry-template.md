@@ -123,20 +123,15 @@ tutorials in your docs. Use `examples` to link to visual material on your site.
    if the publisher specifies one. Prefer concrete terms such as “Parse CSV
    files into records” over claims like “The best parser for Roc”.
 5. If an existing topic needs another spelling, add an alias in
-   [Topics.roc](../site/Topics.roc). For a new filter, add its tag to the
-   most relevant group there. Explain which projects should qualify in the PR.
-   An ungrouped tag appears under **Other topics**. See the
-   [topic design notes](index-research.md#topics-and-search-terms).
+   `site/Topics.roc`. For a new filter, add its tag to the most relevant
+   group there. Explain which projects should qualify in the PR.
+   An ungrouped tag appears under **Other topics**.
 6. Include optional links only when they give readers a useful next step.
    Omit missing fields. Keep links in the dedicated fields. The description
    renderer supports paragraphs, headings, emphasis, inline code and fenced
    code blocks. It omits raw HTML, images, tables and lists.
 
-Read the draft once for accuracy and once for wording. Check each link,
-API name and example against the material the publisher supplies. Cut
-repeated claims and adjectives that tell the reader how to feel.
-See the [Human Writing guide](https://gist.github.com/lukewilliamboswell/d233264c1285f907d3442e5a923a9888)
-for examples.
+Check each link, API name and example against the publisher's documentation.
 
 ## Optional prompt for an AI assistant
 
@@ -148,8 +143,7 @@ for examples.
 > relevant tags and write a short, factual summary. Reserve keywords for
 > useful search terms missing from the summary, tags, title and URL.
 > Include the app header and named release URL placeholders in app examples.
-> Include a description
-> that explains the problem, a concrete use case and relevant constraints
+> Write a description that explains the problem, a use case and any constraints
 > for a reader new to the project. Use only the material I supply.
 > Do not fetch packages, run builds, invent links or infer compatibility.
 > Show the proposed change for my review.

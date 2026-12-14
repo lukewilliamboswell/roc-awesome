@@ -66,7 +66,7 @@ A fresh checkout also avoids the directory replacement step.
 - [Directory.roc](../site/Directory.roc) owns the search and filter state,
   loads the selected file through Signals and updates the browser URL.
   [Catalog.roc](../site/Catalog.roc) defines the shared file format and
-  local filtering. [The design notes](index-research.md) include size measurements.
+  local filtering.
 - [Llm.roc](../site/Llm.roc) publishes a [Markdown index](llms.md) for
   readers and assistants that don't run JavaScript.
 
@@ -124,20 +124,3 @@ roc test --opt=dev build.roc
 roc test --opt=dev main.roc
 roc fmt --check main.roc Directory.roc Catalog.roc Topics.roc build.roc Page.roc Llm.roc check_site.roc signals.roc
 ```
-
-For a browser smoke test, open the directory with the network panel visible.
-Verify a single `data/all.json` request for catalogue data on startup.
-Choose Platforms and type `roc-parser`. The package should appear even
-though you started with platforms. Further typing should reuse the search
-text, fetching new card blocks only when needed. Check that each card
-fills the results column on desktop and mobile. Reload the filtered URL.
-Expand roc-parser, check for one new detail request
-and copy its example. The copied text should
-contain only Roc source. Try a query with no matches and clear the filters.
-
-With network throttling on, open the next page and scroll to a project
-near the bottom. Expand it, follow **Project page** and go back. Check that the same project stays
-in view as the results load. Select a topic near the end of the list.
-The page should scroll once when the new results arrive.
-
-For Roc changes, follow the [Roc Style Guide](https://gist.github.com/lukewilliamboswell/241a4e8adb7c89c7e0e02f1d303a8fa1).
