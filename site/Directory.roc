@@ -11,7 +11,11 @@ Directory :: [].{
 	)
 }
 
-Model : { query : Catalog.Query, retry : U64 }
+Presentation : [Grid, Compact]
+
+Location : { query : Catalog.Query, presentation : Presentation }
+
+Model : { query : Catalog.Query, retry : U64, presentation : Presentation }
 
 Status : [
 	Loading,
@@ -44,9 +48,13 @@ Screen : { status : Status, page : DirectoryPage }
 initial : Str -> Model
 initial = |uri| {
 	var $query = Catalog.start
+	var $presentation = Grid
 	pairs = Url.parse(uri).map_ok(|url| url.query_pairs()) ?? []
 	for (name, value) in pairs {
 		match name {
+			"view" if value == "list" => {
+				$presentation = Compact
+			}
 			"kind" => {
 				scope = Catalog.parse_scope(value) ?? All
 				$query = { ..$query, scope }
@@ -68,11 +76,11 @@ initial = |uri| {
 			_ => {}
 		}
 	}
-	{ query: $query, retry: 0 }
+	{ query: $query, retry: 0, presentation: $presentation }
 }
 
-location : Catalog.Query -> Str
-location = |query| {
+location : Location -> Str
+location = |{ query, presentation }| {
 	base : Url
 	base = "/"
 	var $url = base
@@ -91,12 +99,15 @@ location = |query| {
 	if query.page != 1 {
 		$url = $url.append_query_param("page", query.page.to_str())
 	}
+	if presentation == Compact {
+		$url = $url.append_query_param("view", "list")
+	}
 	$url.to_str().drop_prefix("/")
 }
 
-navigate : Catalog.Query -> List(Engine.Ask({}, [Refused]))
-navigate = |query| {
-	suffix = location(query)
+navigate : Location -> List(Engine.Ask({}, [Refused]))
+navigate = |current| {
+	suffix = location(current)
 	[Engine.command(Engine.replace(if (suffix.is_empty()) "?" else suffix))]
 }
 
@@ -128,7 +139,7 @@ view = |model| {
 		"directory",
 		[
 			Engine.watch_changes(
-				query,
+				model.signal().map(|state| { query: state.query, presentation: state.presentation }),
 				navigate,
 				Engine.ignore({}),
 			),
@@ -140,7 +151,7 @@ view = |model| {
 						"search",
 						query.map(|current| current.term),
 						[
-							Engine.attr("placeholder", "Search by project, author, or keyword…"),
+							Engine.attr("placeholder", "Search by name, URL or keyword…"),
 							Engine.attr("id", "search"),
 							Engine.attr("autocomplete", "off"),
 						],
@@ -369,6 +380,25 @@ assemble = |{ manifest, matches, files }| {
 	{ status: Ready, page: { projects: $visible, total: selection.total } }
 }
 
+view_button : State(ctx, Model), Presentation -> Elem(ctx)
+view_button = |model, presentation| {
+	option = match presentation {
+		Grid => { name: "Grid view", icon: "tiles" }
+		Compact => { name: "Compact list", icon: "rows" }
+	}
+	Engine.element(
+		"button",
+		[
+			Engine.class(option.icon),
+			Html.aria_label(option.name),
+			Engine.attr("title", option.name),
+			Html.flag("aria-pressed", model.signal().map(|state| state.presentation == presentation)),
+			Engine.on_click(model.update(|state| { ..state, presentation })),
+		],
+		[],
+	)
+}
+
 directory : State(ctx, Model), { index : Signal(ctx, Index), screen : Signal(ctx, Screen) } -> Elem(ctx)
 directory = |model, { index, screen }| {
 	query = model.signal().map(|state| state.query)
@@ -390,7 +420,7 @@ directory = |model, { index, screen }| {
 					Engine.element(
 						"h2",
 						[],
-						[Engine.text("Browse by type")],
+						[Engine.text("Project type")],
 					),
 					Html.div(
 						"types",
@@ -425,7 +455,7 @@ directory = |model, { index, screen }| {
 					Engine.element(
 						"h2",
 						[],
-						[Engine.text("Popular tags")],
+						[Engine.text("Common tags")],
 					),
 					Html.div(
 						"topics",
@@ -481,7 +511,11 @@ directory = |model, { index, screen }| {
 									[Engine.class("clear")],
 									model.update(|state| { ..state, query: Catalog.start }),
 								),
-								|| Html.span_s(Engine.const("A–Z"), [Engine.class("sort")]),
+								|| Engine.text(""),
+							),
+							Html.div(
+								"presentation",
+								[view_button(model, Grid), view_button(model, Compact)],
 							),
 						],
 					),
@@ -562,8 +596,18 @@ listings = |model, filtered| {
 						),
 					],
 				),
-				|| Html.div(
-					"grid",
+				|| Engine.element(
+					"div",
+					[
+						Engine.class_s(
+							model.signal().map(
+								|state| match state.presentation {
+									Grid => "grid"
+									Compact => "compact"
+								},
+							),
+						),
+					],
 					[
 						Engine.each(
 							filtered.map(|page| Engine.Rows.by_position(page.projects)),
@@ -664,8 +708,12 @@ expect {
 		topic: Tagged("cli"),
 		page: 2,
 	}
-	initial("/roc-awesome/${location(query)}").query == query
+	restored = initial("/roc-awesome/${location({ query, presentation: Compact })}")
+	restored.query == query and restored.presentation == Compact
 }
+
+## Grid view keeps existing search URLs unchanged.
+expect location({ query: Catalog.start, presentation: Grid }) == ""
 
 ## A malformed response is distinct from a failed download.
 expect loaded(

@@ -14,7 +14,8 @@ python -m http.server 8173 --bind 127.0.0.1 --directory dist
 
 Open [the directory](http://127.0.0.1:8173/) or [search for roc-parser](http://127.0.0.1:8173/?q=roc-parser)
 to try the highlighted examples. Press `/` to focus search. Filter by kind
-or tag, then copy the URL to share the results.
+or tag. Choose **Compact list** to see more results at once. Copy the URL
+to share the search, filters, page and view.
 
 Run the commands in order. The Signals build replaces `site/dist/`.
 The catalogue build fills it with data and static pages. After a YAML edit,
@@ -39,6 +40,15 @@ appropriate MIME types for JavaScript modules and WebAssembly.
   loads the selected file through Signals and updates the browser URL.
   [Catalog.roc](../site/Catalog.roc) defines the shared file format and
   local filtering. [The design notes](index-research.md) include size measurements.
+
+## Appearance
+
+The site uses the light and dark palettes from roc-automation’s
+[documentation stylesheet](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/site.css)
+and [syntax highlighter](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/SyntaxHighlight.roc).
+The colors live in `site/style.css`. The site uses installed fonts and
+local SVGs. It starts with the browser’s color preference and remembers
+a manual choice on that device.
 
 ## Caching on a static host
 
@@ -68,8 +78,9 @@ roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc signals.ro
 For a browser smoke test, open the directory with the network panel visible.
 Verify a single `data/all.json` request for catalogue data on startup.
 Choose Packages and type `parser`. Further typing should reuse the search
-text, fetching new card blocks only when needed. Reload the
-filtered URL, open roc-parser and copy its example. The copied text should
+text, fetching new card blocks only when needed. Switch to **Compact list**
+and confirm the view changes without another catalogue request. Reload
+the filtered URL, open roc-parser and copy its example. The copied text should
 contain only Roc source. Try a query with no matches and clear the filters.
 
 For Roc changes, follow the [Roc Style Guide](https://gist.github.com/lukewilliamboswell/241a4e8adb7c89c7e0e02f1d303a8fa1).

@@ -117,7 +117,9 @@ highlight = |source| {
 			StringText => styled("string")
 			NumericLiteral => styled("number")
 			Symbol => styled("symbol")
-			Trivia | InvalidText | Name => text
+			Name => styled("name")
+			InvalidText => styled("invalid")
+			Trivia => text
 		}
 		$parts = $parts.append(part)
 	}
@@ -150,6 +152,7 @@ render = |description| {
 			Code(code) => {
 				snippet = match code.info.trim() {
 					"roc" => { label: "Roc", body: highlight(code.pre) }
+					"sh" => { label: "Shell", body: escape(code.pre) }
 					"yaml" => { label: "YAML", body: escape(code.pre) }
 					_ => { label: "Code", body: escape(code.pre) }
 				}
@@ -167,7 +170,7 @@ render = |description| {
 expect {
 	actual = highlight("import pf.Html\n# <Roc> & café")
 	expected =
-		\\<span class="keyword">import</span> pf<span class="symbol">.</span><span class="type">Html</span>
+		\\<span class="keyword">import</span> <span class="name">pf</span><span class="symbol">.</span><span class="type">Html</span>
 		\\<span class="comment"># &lt;Roc&gt; &amp; café</span>
 	actual == expected
 }

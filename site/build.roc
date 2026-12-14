@@ -226,7 +226,6 @@ main! = |_args| {
 		"style.css",
 		"ui.js",
 		"mark.svg",
-		"blocks.svg",
 	] {
 		write!({ name: asset, content: Path.read_utf8!(Path.utf8(asset))? })?
 	}
@@ -267,3 +266,11 @@ expect prepare("- url: http://example.org/\n  kind: tool\n  summary: Demo\n  tag
 
 ## A prefix comes before a longer title regardless of ASCII case.
 expect alphabetical("ROc", "roc-parser") == Before
+
+## Longer descriptions and examples stay on detail pages.
+expect {
+	entry = "- url: https://example.org/a\n  kind: package\n  summary: Parse JSON\n  tags: [json]"
+	short = prepare(entry)?.first()?
+	long = prepare("${entry}\n  description: |-\n    Read a `widget`")?.first()?
+	short.project == long.project and long.page.to_str().contains("Read a <code>widget</code>")
+}

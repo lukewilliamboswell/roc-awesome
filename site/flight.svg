@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" fill="none">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#db4935"/>
+      <stop offset="1" stop-color="#eb8051"/>
+    </linearGradient>
+    <linearGradient id="wing" x2="1" y2="1">
+      <stop stop-color="#76ac81"/>
+      <stop offset="1" stop-color="#2b7154"/>
+    </linearGradient>
+    <path id="star" d="M0-8Q1-1 7 0 1 1 0 8-1 1-7 0-1-1 0-8Z"/>
+  </defs>
+  <g stroke="#91a086" stroke-width=".85" opacity=".58">
+    <path d="M30 198h491M4 228h435M96 168h445M147 138h318M201 108h334M226 78h225M290 48h171" stroke-dasharray="2 5"/>
+    <path d="m123 228 80-150 80 150 96-180 96 180H123l-32-60m32 60h352l32-60H91m80-30h256l48 90m-96-180h64l-96 180-64-120h192l-64 120-80-150h112"/>
+    <circle cx="353" cy="141" r="114" stroke-dasharray="3 6"/>
+  </g>
+  <circle cx="353" cy="141" r="94" fill="url(#sun)"/>
+  <g stroke="#f9d5a8" opacity=".6">
+    <path d="M275 193h156m-152 6h148m-142 6h136m-127 6h118m-109 6h100m-92 6h84m-70 6h56"/>
+  </g>
+  <g stroke="#9ba78c" stroke-width="1" stroke-linejoin="round">
+    <path d="m14 256 86-58 31 18 46-36 83 60 91-36 27 11 80-52 89 85m-516 8h489m-459 11h201m60 0h152" />
+    <path d="m14 256 86-58-17 32 48-14-34 40 80-76-15 44 98 16-83-60 26 38-41 6-65 32 34-40-48 14-69 26Zm270 0 94-41 80-52-25 55 48-3-23-52 89 85-66-33 23 41-71-38-55-3 36 41 19-38 25-55" fill="#9bae8d" fill-opacity=".28"/>
+    <path d="m336 256 42-41 55 3-97 38 78 0 44-93m-361 93 65-32 41 32-26-76M49 256l34-26 14 26"/>
+  </g>
+  <path d="M260 265h43m-197 12h68m189 0h72" stroke="#859b86"/>
+  <g fill="#c02e25">
+    <use href="#star" x="107" y="119"/><use href="#star" x="478" y="75"/>
+    <circle cx="203" cy="78" r="2.4"/><circle cx="91" cy="168" r="2.4"/>
+    <circle cx="507" cy="168" r="2.4"/><circle cx="475" cy="228" r="2.4"/>
+  </g>
+  <!-- Folded far wing and tail -->
+  <path d="M330 155 234 7l75 60 39 70Z" fill="#153f34"/>
+  <path d="m234 7 75 60 25 46Z" fill="#44916c"/>
+  <path d="m234 7 70 97 26 51Z" fill="#8fbf89"/>
+  <path d="m288 157-130 96 133-51 36-40Z" fill="#143e33"/>
+  <path d="m288 157-184 82 155-38 35-19Z" fill="#347357"/>
+  <path d="m104 239 185-82-41 31Z" fill="#84b289"/>
+  <path d="m158 253 105-71 6 11Z" fill="#5a9575"/>
+  <!-- Body, throat, head and beak -->
+  <path d="m239 156 104-28 32-26 31-1 18 13-33 11-38 52-92 29 13-30Z" fill="#163e31"/>
+  <path d="m261 206 74-53 18 24Z" fill="#55926c"/>
+  <path d="m261 206 13-30 61-23Z" fill="#23583f"/>
+  <path d="m274 176 69-48 32-26-40 51Z" fill="#89b77a"/>
+  <path d="m335 153 56-28-38 52Z" fill="#ffb666"/>
+  <path d="m335 153 40-51 16 23Z" fill="#ece5b1"/>
+  <path d="m375 102 31-1-15 24Z" fill="#347358"/>
+  <path d="m391 125 15-24 18 13 44-3Z" fill="#112e28"/>
+  <path d="m424 114 44-3-52 9Z" fill="#f6d196"/>
+  <path d="m399 113 5-4 4 3-5 3Z" fill="#faf7ef"/>
+  <!-- Near wing -->
+  <path d="M335 153 230 61 73 25l125 107 76 44Z" fill="url(#wing)"/>
+  <path d="M73 25 230 61l105 92Z" fill="#82b78c"/>
+  <path d="m73 25 177 96 85 32Z" fill="#3e8868"/>
+  <path d="M73 25 198 132l76 44Z" fill="#245941"/>
+  <path d="m73 25 177 96 24 55Z" fill="#5d9c75"/>
+  <path d="m250 121 85 32-61 23Z" fill="#173f32"/>
+  <path d="M73 25 200 91l74 85Z" fill="#32775c"/>
+  <path d="m73 25 157 36 105 92" stroke="#e3ecc0" stroke-opacity=".5"/>
+  <g fill="#67856b">
+    <use href="#star" x="152" y="156"/><use href="#star" x="519" y="123"/>
+    <use href="#star" transform="translate(62 173) scale(.6)"/>
+    <use href="#star" transform="translate(440 40) scale(.6)"/>
+  </g>
+</svg>

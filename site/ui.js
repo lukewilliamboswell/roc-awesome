@@ -1,7 +1,8 @@
 // Page chrome shared by the directory and the static, pre-highlighted details.
 const page = document.documentElement;
 const theme = document.querySelector('.theme');
-try { page.dataset.theme = localStorage.getItem('roc-theme') || 'light'; } catch {}
+page.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+try { page.dataset.theme = localStorage.getItem('roc-theme') || page.dataset.theme; } catch {}
 theme.addEventListener('click', () => {
   page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem('roc-theme', page.dataset.theme); } catch {}
