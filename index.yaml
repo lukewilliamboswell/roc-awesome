@@ -1418,6 +1418,19 @@
 
     For an interactive session, the emulator reads the cartridge image to choose the hardware model. You can also run a test cartridge image (ROM) without a window for a fixed number of frames and capture the final image and serial output.
 
+- url: "https://github.com/Pixelsprout/rocco-engine"
+  kind: "platform"
+  title: "rocco"
+  summary: "An experimental 3D game engine where the game is a Roc app and an Odin platform runs it."
+  tags: ["games", "graphics", "audio", "wasm"]
+  keywords: ["3d", "odin", "gpu"]
+  docs: "https://pixelsprout.dev/projects/rocco/docs/"
+  examples: "https://github.com/Pixelsprout/rocco-engine/tree/main/examples"
+  description: |-
+    In rocco, a game is a model and a few pure functions. The engine passes in facts such as input and the answers to queries, and the game returns the scene to draw and the commands to run. The engine is written in Odin and handles the window, clock, GPU and audio. One game builds for macOS, Linux, Windows and the browser.
+
+    The village example renders a scene with houses, trees and tall grass. Pong is a smaller place to start. Because the game rules are plain functions, `roc test` can check them. The engine is early: there is no physics yet, and a release can break the API.
+
 - url: "https://ageron.github.io/roclet/"
   kind: "resource"
   title: "Roclet"
