@@ -66,8 +66,10 @@ so the site can highlight the code and offer a copy button.
     ```
 ````
 
-Keep the summary useful on its own. The description appears on the detail
-page and has no effect on search order. Leave installation steps and full
+Keep the summary useful on its own. The card shows two lines of the first
+paragraph, so start with a specific use case or example. Readers can
+expand the card or open its project page for the full description.
+Descriptions have no effect on search order. Leave installation steps and full
 tutorials in your docs. Use `examples` to link to visual material on your site.
 
 ## Writing and updating entries

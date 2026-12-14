@@ -15,7 +15,7 @@ Presentation : [Grid, Compact]
 
 Location : { query : Catalog.Query, presentation : Presentation }
 
-Model : { query : Catalog.Query, retry : U64, presentation : Presentation, filters_open : Bool, topics_open : Bool }
+Model : { query : Catalog.Query, retry : U64, presentation : Presentation, filters_open : Bool, topics_open : Bool, expanded : Set(Str) }
 
 Status : [
 	Loading,
@@ -48,12 +48,12 @@ Screen : { status : Status, page : DirectoryPage }
 initial : Str -> Model
 initial = |uri| {
 	var $query = Catalog.start
-	var $presentation = Compact
+	var $presentation = Grid
 	pairs = Url.parse(uri).map_ok(|url| url.query_pairs()) ?? []
 	for (name, value) in pairs {
 		match name {
-			"view" if value == "grid" => {
-				$presentation = Grid
+			"view" if value == "list" => {
+				$presentation = Compact
 			}
 			"kind" => {
 				scope = Catalog.parse_scope(value) ?? All
@@ -76,7 +76,7 @@ initial = |uri| {
 			_ => {}
 		}
 	}
-	{ query: $query, retry: 0, presentation: $presentation, filters_open: False, topics_open: False }
+	{ query: $query, retry: 0, presentation: $presentation, filters_open: False, topics_open: False, expanded: Set.empty() }
 }
 
 location : Location -> Str
@@ -99,8 +99,8 @@ location = |{ query, presentation }| {
 	if query.page != 1 {
 		$url = $url.append_query_param("page", query.page.to_str())
 	}
-	if presentation == Grid {
-		$url = $url.append_query_param("view", "grid")
+	if presentation == Compact {
+		$url = $url.append_query_param("view", "list")
 	}
 	$url.to_str().drop_prefix("/")
 }
@@ -408,7 +408,7 @@ assemble = |{ manifest, matches, files }| {
 view_button : State(ctx, Model), Presentation -> Elem(ctx)
 view_button = |model, presentation| {
 	label = match presentation {
-		Grid => "Grid"
+		Grid => "Cards"
 		Compact => "List"
 	}
 	Engine.element(
@@ -652,7 +652,7 @@ directory = |model, { index, screen }| {
 							topic_toggle(model),
 							Html.div(
 								"presentation",
-								[view_button(model, Compact), view_button(model, Grid)],
+								[view_button(model, Grid), view_button(model, Compact)],
 							),
 						],
 					),
@@ -780,9 +780,52 @@ listings = |model, screen| {
 	)
 }
 
+Detail : [Loading, Failed, Ready(Str)]
+
+## Only the matching pre-rendered fragment from Page.details can enter the HTML wrapper.
+resolve_details : Detail, Str, Try(Str, Engine.HttpError) -> Detail
+resolve_details = |_old, digest, response| match response {
+	Ok(html) if Crypto.SHA256.hash(html.to_utf8()).to_hex() == digest => Ready(html)
+	_ => Failed
+}
+
+expanded_details : Signal(ctx, Str) -> Elem(ctx)
+expanded_details = |digest| Engine.resource(
+	digest,
+	{
+		init: Loading,
+		pending: |_previous, _digest| Loading,
+		plan: |hash| [fetch({ path: hash, retry: 0 })],
+		resolve: resolve_details,
+	},
+	|answer| Html.unsafe_html(
+		"div",
+		[Engine.class("expanded-body"), Engine.attr("aria-live", "polite")],
+		answer.map(
+			|result| match result {
+				Ready(html) => html
+				Loading => "<p>Loading details…</p>"
+				Failed => "<p>Couldn’t load details. Reopen to retry or use the project page.</p>"
+			},
+		),
+	),
+)
+
+toggle_project : Model, Str -> Model
+toggle_project = |state, path| {
+	expanded = if (state.expanded.contains(path)) state.expanded.remove(path) else state.expanded.insert(path)
+	{ ..state, expanded }
+}
+
 card : State(Row(ctx, Catalog.Project), Model), RowRef(ctx, Catalog.Project) -> Elem(Row(ctx, Catalog.Project))
 card = |model, row| {
 	kind = row.field(|project| Catalog.category(Only(project.kind)).slug)
+	path = row.field(|project| project.path)
+	title = row.field(|project| project.title)
+	digest = row.field(|project| project.details)
+	has_details = digest.map(|hash| !hash.is_empty())
+	open = model.signal().map2(path, |state, key| state.expanded.contains(key))
+	toggle = model.update_by(path, toggle_project)
 	Engine.element(
 		"article",
 		[Engine.class_s(kind.map(|slug| "card ${slug}"))],
@@ -797,10 +840,10 @@ card = |model, row| {
 								"h3",
 								[],
 								[
-									Engine.element(
-										"a",
-										[Engine.attr_s("href", row.field(|project| project.path))],
-										[Engine.text_s(row.field(|project| project.title))],
+									Engine.when(
+										has_details,
+										|| Html.button_s(title, [Html.flag("aria-expanded", open)], toggle),
+										|| Engine.element("a", [Engine.attr_s("href", path)], [Engine.text_s(title)]),
 									),
 								],
 							),
@@ -814,7 +857,31 @@ card = |model, row| {
 					),
 				],
 			),
-			Html.p_s(row.field(|project| project.summary), []),
+			Html.p_s(row.field(|project| project.summary), [Engine.class("summary")]),
+			Engine.when(
+				has_details,
+				|| Html.div(
+					"disclosure",
+					[
+						Engine.element(
+							"button",
+							[
+								Engine.class("read-more"),
+								Html.flag("aria-expanded", open),
+								Html.aria_label_s(title.map2(open, |name, shown| if (shown) "Collapse ${name}" else "Read more about ${name}")),
+								Engine.on_click(toggle),
+							],
+							[
+								Engine.when(open, || Engine.text(""), || Html.span_s(row.field(|project| project.preview), [Engine.class("excerpt")])),
+								Html.span_s(open.map(|shown| if (shown) "Show less" else "Read more"), [Engine.class("read-label")]),
+							],
+						),
+						Engine.when(open, || Engine.element("a", [Engine.class("permalink"), Engine.attr_s("href", path)], [Engine.text("Project page")]), || Engine.text("")),
+					],
+				),
+				|| Engine.text(""),
+			),
+			Engine.when(open, || expanded_details(digest), || Engine.text("")),
 			Html.div(
 				"tags",
 				[
@@ -843,6 +910,19 @@ card = |model, row| {
 	)
 }
 
+## An open project follows its URL-derived path when search results change order.
+expect {
+	both = toggle_project(toggle_project(initial("/"), "p/1.html"), "p/2.html")
+	toggle_project(both, "p/1.html").expanded == Set.from_list(["p/2.html"])
+}
+
+## A missing or mismatched detail file cannot replace the card's HTML.
+expect {
+	body = "<p>Details</p>"
+	hash = Crypto.SHA256.hash(body.to_utf8()).to_hex()
+	resolve_details(Loading, hash, Ok(body)) == Ready(body) and resolve_details(Loading, hash, Ok("Other")) == Failed
+}
+
 ## The topic picker searches the available vocabulary, preserving exact tag names.
 expect matching_topics(Found(["cli", "http", "https"]), " HTTP ") == ["http", "https"]
 
@@ -865,8 +945,8 @@ expect {
 	restored.query == query and restored.presentation == Grid
 }
 
-## Existing list links still open in the default view.
-expect initial("/?view=list").presentation == Compact and location({ query: Catalog.start, presentation: Compact }) == ""
+## Cards are the default and compact lists can still be shared.
+expect initial("/?view=list").presentation == Compact and location({ query: Catalog.start, presentation: Grid }) == ""
 
 ## Loading preserves the previous page, but errors and empty results replace it.
 expect {
@@ -892,6 +972,8 @@ expect {
 		tags: ["demo"],
 		url: "https://example.org/card",
 		summary: "Example",
+		preview: "",
+		details: "",
 		path: "p/1.html",
 	}
 	first = Json.to_str(List.repeat({ ..project, title: "First block" }, 13))

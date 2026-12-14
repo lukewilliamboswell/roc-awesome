@@ -133,6 +133,12 @@ check_markdown! = |projects, seen| {
 				if !read!(path)?.contains("<${project.url}>") {
 					return Err(WrongPublisher(path))
 				}
+				if !project.details.is_empty() {
+					fragment = read!(Catalog.object_path(project.details))?
+					if fragment.is_empty() or !read!(project.path)?.contains(fragment) {
+						return Err(WrongCardDetails(project.path))
+					}
+				}
 				$styles = check_html!(project.path, $styles)?
 				$remaining = $remaining.remove(path)
 			}

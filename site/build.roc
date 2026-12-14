@@ -24,7 +24,7 @@ Submission : {
 	description : Try(Str, [Missing]),
 }
 
-Publication : { project : Catalog.Project, page : Page, markdown : Llm }
+Publication : { project : Catalog.Project, page : Page, markdown : Llm, fragment : Page }
 
 # Parse each link at the YAML boundary and validate the whole input before writing.
 prepare : Str -> Try(List(Publication), _)
@@ -78,15 +78,6 @@ prepare = |source| {
 			return Err(DuplicatePath({ url, path }))
 		}
 		$paths = $paths.insert(path)
-		project : Catalog.Project
-		project = {
-			url,
-			title,
-			kind,
-			summary: submission.summary,
-			tags: submission.tags,
-			path,
-		}
 		details = {
 			links: {
 				project: submission.url,
@@ -96,9 +87,22 @@ prepare = |source| {
 			},
 			description: submission.description ?? "",
 		}
-		page = Page.project(project, details)
+		fragment = Page.details(details)
+		body = fragment.to_str()
+		project : Catalog.Project
+		project = {
+			url,
+			title,
+			kind,
+			path,
+			summary: submission.summary,
+			tags: submission.tags,
+			preview: Page.preview(details.description),
+			details: if (body.is_empty()) "" else digest(body),
+		}
+		page = Page.project(project, fragment)
 		markdown = Llm.project(project, details)
-		$publications = $publications.append({ project, page, markdown })
+		$publications = $publications.append({ project, page, markdown, fragment })
 	}
 	Ok($publications)
 }
@@ -138,10 +142,13 @@ ranked_topics = |projects| {
 
 write! = |{ name, content }| Path.write_utf8!(Path.utf8("public/${name}"), content)
 
+digest : Str -> Str
+digest = |content| Crypto.SHA256.hash(content.to_utf8()).to_hex()
+
 publish! = |content| {
-	digest = Crypto.SHA256.hash(content.to_utf8()).to_hex()
-	write!({ name: Catalog.object_path(digest), content })?
-	Ok(digest)
+	hash = digest(content)
+	write!({ name: Catalog.object_path(hash), content })?
+	Ok(hash)
 }
 
 # Select all matching content using the same ordering for keys and cards.
@@ -214,6 +221,9 @@ main! = |_args| {
 	write!({ name: "p/contribute.html", content: Page.contribute(guide).to_str() })?
 	write!({ name: "p/contribute.md", content: guide })?
 	for publication in publications {
+		if !publication.project.details.is_empty() {
+			write!({ name: Catalog.object_path(publication.project.details), content: publication.fragment.to_str() })?
+		}
 		write!({ name: Llm.path(publication.project), content: publication.markdown.to_str() })?
 		write!({ name: publication.project.path, content: publication.page.to_str() })?
 	}
@@ -277,12 +287,14 @@ expect prepare("- url: http://example.org/\n  kind: tool\n  summary: Demo\n  tag
 ## A prefix comes before a longer title regardless of ASCII case.
 expect alphabetical("ROc", "roc-parser") == Before
 
-## Longer descriptions and examples stay on detail pages.
+## The excerpt strips Markdown and leaves the search text unchanged.
 expect {
 	entry = "- url: https://example.org/a\n  kind: package\n  summary: Parse JSON\n  tags: [json]"
 	short = prepare(entry)?.first()?
 	long = prepare("${entry}\n  description: |-\n    Read a `widget`")?.first()?
-	short.project == long.project and long.page.to_str().contains("Read a <code>widget</code>")
+	short.project.details.is_empty() and long.project.preview == "Read a widget" and
+		Catalog.search_line(short.project) == Catalog.search_line(long.project) and
+			long.fragment.to_str() == "<p>Read a <code>widget</code></p>" and long.page.to_str().contains(long.fragment.to_str())
 }
 
 ## Projects sharing a display name keep separate Markdown pages and publisher links.

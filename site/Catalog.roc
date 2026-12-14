@@ -15,6 +15,8 @@ Catalog :: [].{
 		url : Str,
 		kind : Kind,
 		summary : Str,
+		preview : Str,
+		details : Str,
 		tags : List(Str),
 		path : Str,
 	}
@@ -155,6 +157,8 @@ expect {
 		tags: ["time"],
 		url: "https://one.example/calendar",
 		summary: "Gregorian dates",
+		preview: "",
+		details: "",
 		path: "p/1.html",
 	}
 	second = {

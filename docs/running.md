@@ -15,9 +15,12 @@ to try the highlighted examples. Press `/` to focus search. Filter by kind
 or topic. **All topics** opens a searchable list in the main panel. Choosing
 a topic closes the panel and filters the projects. Click **Roc Awesome**
 to return home. Back restores your previous search.
-The project title opens the local description. The address below it goes
-to the publisher. Copy the browser URL to share a search, filters, page
-and view. Wide screens also have a two-column grid.
+
+Click a card’s title or preview to read the full description and examples
+in place. **Show less** collapses it. Use **Project page** for a shareable
+link to one entry. The address under the title goes to the publisher.
+Switch to **List** for a denser view. The browser URL preserves search,
+filters, page and view. Expanded cards are local to the current session.
 
 Signals prints the address it picked if the port is busy. It watches the
 app and reloads the browser on changes. After editing the YAML or entry
@@ -40,9 +43,9 @@ runtime files. Deploy the contents of `dist/`. The last command checks
 the generated files locally, including links relative to `/roc-awesome/`,
 data hashes, search text, topics and Markdown coverage.
 
-On Windows, if replacing `dist` fails with `PermissionDenied`, close any
-terminal or file viewer using the output directory and rebuild from
-`site/`. A fresh checkout also avoids the directory replacement step.
+On Windows, if replacing `dist` fails with `PermissionDenied`, move the
+old output directory outside `site/` and run the Signals build again.
+A fresh checkout also avoids the directory replacement step.
 
 ## How it works
 
@@ -54,7 +57,8 @@ terminal or file viewer using the output directory and rebuild from
   Roc snippets using [roc-parser 8.0.0](https://github.com/lukewilliamboswell/roc-parser/releases/tag/8.0.0).
   [Page.roc](../site/Page.roc) keeps HTML construction and text escaping
   together. The build writes `p/*.html` for details, `data/<kind>.json` for each type's
-  manifest and `data/objects/<sha256>.txt` for search text and card blocks.
+  manifest and `data/objects/<sha256>.txt` for search text, card blocks,
+  topics and individual card details.
   The `all` kind spans all entries.
 - [Directory.roc](../site/Directory.roc) owns the search and filter state,
   loads the selected file through Signals and updates the browser URL.
@@ -118,13 +122,14 @@ roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc ch
 For a browser smoke test, open the directory with the network panel visible.
 Verify a single `data/all.json` request for catalogue data on startup.
 Choose Packages and type `parser`. Further typing should reuse the search
-text, fetching new card blocks only when needed. On a wide screen, switch
-to **Grid** and check that this makes no new catalogue request. Reload
-the filtered URL, open roc-parser and copy its example. The copied text should
+text, fetching new card blocks only when needed. Switch to **List** and back
+to **Cards** and check that this makes no new catalogue request. Reload
+the filtered URL. Expand roc-parser, check for one new detail request
+and copy its example. The copied text should
 contain only Roc source. Try a query with no matches and clear the filters.
 
 With network throttling on, open the next page and scroll to a project
-near the bottom. Open it and go back. Check that the same project stays
+near the bottom. Expand it, follow **Project page** and go back. Check that the same project stays
 in view as the results load. Select a topic near the end of the list.
 The page should scroll once when the new results arrive.
 

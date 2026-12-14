@@ -13,15 +13,9 @@ Page :: Str.{
 		source : Try(Url, [Missing]),
 	}
 
-	project : Catalog.Project, { links : Links, description : Str } -> Page
-	project = |listing, { links, description }| {
-		title = escape(listing.title)
-		url = escape(links.project.to_str())
-		kind = Catalog.category(Only(listing.kind)).slug
-		tags = Str.join_with(
-			listing.tags.map(topic_link),
-			"",
-		)
+	## Render once for both the static page and the on-demand card.
+	details : { links : Links, description : Str } -> Page
+	details = |{ links, description }| {
 		destinations = Str.join_with(
 			[
 				link("Documentation", links.docs),
@@ -30,13 +24,48 @@ Page :: Str.{
 			],
 			"",
 		)
+		body = render(description).trim()
+		if destinations.is_empty() {
+			Page.(body)
+		} else {
+			Page.("<div class=\"links\">${destinations}</div>\n${body}")
+		}
+	}
+
+	## Keep the first prose paragraph short even when an author writes a long one.
+	preview : Str -> Str
+	preview = |description| {
+		for block in Markdown.parse_str(description, {}) {
+			match block {
+				Paragraph(nodes) => {
+					text = plain(nodes).trim().replace_each("\n", " ")
+					if !text.is_empty() {
+						if text.count_utf8_bytes() <= 180 {
+							return text
+						}
+						start = Str.from_utf8_lossy(text.to_utf8().take_first(180))
+						words = start.split_on(" ").drop_last(1)
+						return if (words.is_empty()) "" else "${Str.join_with(words, " ")}…"
+					}
+				}
+				_ => {}
+			}
+		}
+		""
+	}
+
+	project : Catalog.Project, Page -> Page
+	project = |listing, extra| {
+		title = escape(listing.title)
+		url = escape(listing.url)
+		kind = Catalog.category(Only(listing.kind)).slug
+		tags = Str.join_with(listing.tags.map(topic_link), "")
 		content =
 			\\<div class="metadata"><span class="kind">${kind}</span><div class="tags">${tags}</div></div>
 			\\<h1>${title}</h1>
 			\\<a class="url" href="${url}">${url}</a>
 			\\<p class="intro">${escape(listing.summary)}</p>
-			\\<div class="links">${destinations}</div>
-			\\${render(description)}
+			\\${extra.to_str()}
 		document({ title, content, markdown: listing.path.drop_prefix("p/").replace_first(".html", ".md") })
 	}
 
@@ -137,6 +166,21 @@ highlight = |source| {
 	Str.join_with($parts, "")
 }
 
+plain : List(Markdown.Inline) -> Str
+plain = |nodes| Str.join_with(
+	nodes.map(
+		|node| match node {
+			Text(text) => text
+			InlineCode(code) => code
+			Emphasis(children) | Strong(children) | Strikethrough(children) => plain(children)
+			Link(anchor) => plain(anchor.label)
+			HardBreak => " "
+			Image(_) | HtmlInline(_) => ""
+		},
+	),
+	"",
+)
+
 inline_html : List(Markdown.Inline) -> Str
 inline_html = |nodes| {
 	parts = nodes.map(
@@ -175,6 +219,15 @@ render = |description| {
 		},
 	)
 	Str.join_with(blocks, "\n")
+}
+
+## Preview prose excludes fences and later paragraphs and keeps link labels.
+expect Page.preview("```roc\nx = 1\n```\n\nSee **[the parser](https://example.org)** for `CSV`.\n\nMore.") == "See the parser for CSV."
+
+## Cut at a word boundary, including when the byte limit falls inside a character.
+expect {
+	text = Page.preview(Str.repeat("áé ", 35).concat("a 🍊 tail"))
+	text.ends_with("a…") and text.count_utf8_bytes() < 181
 }
 
 ## Highlighting preserves whitespace, UTF-8 text and HTML punctuation.

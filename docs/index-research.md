@@ -59,7 +59,7 @@ Optional fields should earn their place on a result.
 | `docs` | Direct link to a guide or API reference. |
 | `examples` | Direct link to a worked example, live demo or project page showing the output. |
 | `source` | Source repository when it differs from the starting page. |
-| `description` | A few paragraphs and optional fenced Roc examples on the detail page. |
+| `description` | A short preview on the card and the complete prose and examples when expanded. |
 
 See the [entry template and editing guide](entry-template.md) for examples
 and a prompt contributors can give an AI assistant.
@@ -71,7 +71,7 @@ and a prompt contributors can give an AI assistant.
   boost a result. Give matching projects equal treatment
   regardless of host, popularity or submission order.
 - **Make good documentation easy to reach.** Put the supplied docs and examples
-  links on the detail page. An author can improve their own guide or release
+  links on the expanded card and the detail page. An author can improve their own guide or release
   instructions without updating the index every time they publish.
 - **Include useful details in context.** A platform summary can describe the
   experience it provides. A package that requires a particular platform
@@ -107,7 +107,7 @@ requires no dependency downloads, compilation or execution of the example.
 Emit escaped text in `pre` and `code` with themed spans. Keep whitespace
 and comments intact so **Copy code** copies just the source. Use plain code
 for other languages or if highlighting fails. Omit raw HTML and embedded
-images. Only the detail page needs the highlighted output.
+images. Reuse the same highlighted output on the expanded card and the detail page.
 
 ## Scaling to thousands of entries
 
@@ -119,10 +119,13 @@ Each kind has a manifest containing the first 12 cards, counts, up to
 ten common topics for that kind and ordered SHA-256 hashes. Each hash names a file under
 `data/objects/`. A card block holds up to 96 summaries, and a search file
 holds up to 384 lines of normalized text. The line number across these files
-identifies a card within one manifest. Only the static detail page carries
-the longer description and highlighted code.
+identifies a card within one manifest.
 
 - Browsing starts with the manifest and fetches a card block when needed.
+- Each card includes up to two lines from the first paragraph. The build
+  limits the preview to about 180 UTF-8 bytes and strips Markdown formatting.
+  Opening a card fetches one HTML fragment with links and highlighted code.
+  The app checks the fragment against the digest on the card before displaying it.
 - **All topics** loads the alphabetized tag list for the current kind.
   The full list of 221 topics takes 2,233 bytes before compression.
   The picker searches this list locally. Kinds with ten topics or fewer
@@ -147,12 +150,13 @@ about 2 KiB of description on every fourth package.
 | 99 entries before editing | 22,131 | 2,978 | 12,518 | 12,518 |
 | Same 99 with short descriptions | 52,346 | 3,265 | 14,188 | 14,188 |
 | Same 99 with expanded descriptions and 221 topics | 88,325 | 3,867 | 17,783 | 17,783 |
+| Same 99 with card previews and detail hashes | 88,325 | 7,098 | 17,783 | 17,783 |
 | 10,000 synthetic packages | 7,323,060 | 11,928 | 57,055 | 1,485,533 |
 
 All 99 detail pages now have descriptions. Twelve include a Roc example.
-Descriptions stay out of the manifest and search files. The Markdown
-export uses separate files that the browser app never requests. The build tests compare the same listing
-with and without a description.
+The preview and digest add 3,231 bytes to the initial manifest. The search
+files stay the same size. The Markdown export uses separate files that the
+browser app never requests.
 
 In a local Chrome test with compression and immutable caching enabled, a
 cold search for `9999` fetched 27 search files and one card block. The

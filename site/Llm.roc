@@ -138,6 +138,8 @@ expect {
 		kind: Package,
 		path: "p/7.html",
 		summary: "Read dates.",
+		preview: "",
+		details: "",
 		url: "https://example.org/user/calendar",
 		tags: ["dates"],
 	}
