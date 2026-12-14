@@ -79,8 +79,9 @@ The colors live in `site/public/style.css`. The header uses `contours.svg` as a 
 for the theme’s link color. The pattern fades out above the results and
 disappears in print and forced colors mode. The theme button cycles through
 **System**, **Light** and **Dark**. System is the default and follows the
-device preference as it changes. Light and Dark persist in the browser
-until you choose System again.
+color preference reported by the browser as it changes. Hover over the
+monitor icon to see which scheme the browser reports. Light and Dark
+persist in the browser until you choose System again.
 
 ## GitHub Pages
 

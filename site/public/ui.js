@@ -1,21 +1,22 @@
 // Page chrome shared by the directory and the static, pre-highlighted details.
 const page = document.documentElement;
+const themeKey = 'roc-awesome:theme';
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const themes = ['system', 'light', 'dark'];
 const nextTheme = () => themes[(themes.indexOf(page.dataset.mode) + 1) % themes.length];
 function applyTheme(choice) {
   const mode = themes.includes(choice) ? choice : 'system';
   page.dataset.mode = mode;
-  page.dataset.theme = mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : mode;
   const button = document.querySelector('.theme');
   if (button) {
-    button.title = `Using ${mode} theme. Switch to ${nextTheme()}.`;
+    const scheme = mode === 'system' ? (systemDark.matches ? ' (dark)' : ' (light)') : '';
+    button.title = `Using ${mode} theme${scheme}. Switch to ${nextTheme()}.`;
     button.setAttribute('aria-label', button.title);
   }
 }
 function restoreTheme() {
   let choice;
-  try { choice = localStorage.getItem('roc-theme'); } catch {}
+  try { choice = localStorage.getItem(themeKey); } catch {}
   applyTheme(choice);
 }
 restoreTheme();
@@ -23,7 +24,7 @@ systemDark.addEventListener('change', () => {
   if (page.dataset.mode === 'system') applyTheme('system');
 });
 window.addEventListener('storage', event => {
-  if (event.key === 'roc-theme' || event.key === null) restoreTheme();
+  if (event.key === themeKey || event.key === null) restoreTheme();
 });
 window.addEventListener('pageshow', event => {
   if (event.persisted) restoreTheme();
@@ -40,8 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const next = nextTheme();
     applyTheme(next);
     try {
-      if (next === 'system') localStorage.removeItem('roc-theme');
-      else localStorage.setItem('roc-theme', next);
+      if (next === 'system') localStorage.removeItem(themeKey);
+      else localStorage.setItem(themeKey, next);
     } catch {}
   });
 

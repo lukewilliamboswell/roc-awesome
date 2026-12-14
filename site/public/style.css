@@ -1,23 +1,30 @@
 /* Colors from roc-automation's tools/roc-docs/site.css and SyntaxHighlight.roc. */
 :root {
-  color-scheme: light;
-  --bg:#faf7ef; --ink:#262e27; --heading:#17221b; --muted:#556054;
-  --rule:#dad4c2; --rule-strong:#b9b4a0; --panel:#f0ece0; --tint:#eaecdc;
-  --link:#1f5c43; --accent:#c02e25;
-  --name:#1f5676; --type:#186248; --keyword:#88342a; --number:#944c12;
-  --string:#2c6634; --symbol:#525c52; --comment:#5a665b; --invalid:#b0241e;
-  --surface:color-mix(in srgb, var(--bg), white 50%);
+  color-scheme:light dark;
+  --bg:light-dark(#faf7ef,#141c17);
+  --ink:light-dark(#262e27,#f0ede0);
+  --heading:light-dark(#17221b,#f6f3e8);
+  --muted:light-dark(#556054,#a9b7aa);
+  --rule:light-dark(#dad4c2,#334338);
+  --rule-strong:light-dark(#b9b4a0,#4b6152);
+  --panel:light-dark(#f0ece0,#1c2720);
+  --tint:light-dark(#eaecdc,#223027);
+  --link:light-dark(#1f5c43,#98cca0);
+  --accent:light-dark(#c02e25,#e06b60);
+  --name:light-dark(#1f5676,#9acce4);
+  --type:light-dark(#186248,#86d6bc);
+  --keyword:light-dark(#88342a,#f29e8e);
+  --number:light-dark(#944c12,#f2c686);
+  --string:light-dark(#2c6634,#a6da9e);
+  --symbol:light-dark(#525c52,#c4d0c4);
+  --comment:light-dark(#5a665b,#98ae9c);
+  --invalid:light-dark(#b0241e,#ffa8a4);
+  --surface:light-dark(color-mix(in srgb, var(--bg), white 50%),var(--panel));
   --serif:"Merriweather",Georgia,"Times New Roman",serif;
   --mono:"Fira Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
 }
-[data-theme="dark"] {
-  color-scheme:dark;
-  --bg:#141c17; --ink:#f0ede0; --heading:#f6f3e8; --muted:#a9b7aa;
-  --rule:#334338; --rule-strong:#4b6152; --panel:#1c2720; --tint:#223027;
-  --link:#98cca0; --accent:#e06b60; --surface:var(--panel);
-  --name:#9acce4; --type:#86d6bc; --keyword:#f29e8e; --number:#f2c686;
-  --string:#a6da9e; --symbol:#c4d0c4; --comment:#98ae9c; --invalid:#ffa8a4;
-}
+:root[data-mode="light"] {color-scheme:light}
+:root[data-mode="dark"] {color-scheme:dark}
 * {box-sizing:border-box}
 html {scrollbar-gutter:stable}
 body {margin:0; font:16px/1.5 "Inter","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg)}
