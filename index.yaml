@@ -254,18 +254,6 @@
 
     The platform exposes files, processes and standard input and output. Its `Restricted` module lets the app specify which system operations and paths it needs. The `cat` example shows how to apply restrictions more than once. The platform targets Linux on x86-64 and ARM64.
 
-- url: "https://roc.lynrummy.com/"
-  kind: "showcase"
-  title: "Steve Howell’s Roc projects"
-  summary: "Browser games, a BASIC interpreter and a live chat server, with notes on how they work."
-  tags: ["learning", "games", "web", "graphics"]
-  docs: "https://roc.lynrummy.com/tutorial/"
-  examples: "https://roc.lynrummy.com/safari/"
-  description: |-
-    Steve Howell’s collection pairs programs you can try in the browser with accounts of how he built them. You can play a board game against the computer, plan a delivery route through Seattle or look inside a live chat server.
-
-    For a guided introduction to Roc, open the Safari Ride screensaver and follow the accompanying book. On one stretch of road a cat might cross, a bird might fly over, or nothing might happen. Steve models those alternatives with a tag union, a type that lists the possible cases. The book takes its code samples directly from the program.
-
 - url: "https://github.com/roc-lang/roc"
   kind: "resource"
   title: "Roc compiler"
