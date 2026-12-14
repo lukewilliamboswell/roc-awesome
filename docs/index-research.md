@@ -49,7 +49,7 @@ Two cases from the [current list](../README.md) illustrate why this matters.
 | `url` | The publisher's full project URL, which identifies the entry and opens the starting page. |
 | `kind` | A filter for `package`, `platform`, `tool`, `template`, `showcase` or `resource`. |
 | `summary` | One sentence describing a concrete task or use case. |
-| `tags` | A few reusable topics or formats that help readers narrow results. |
+| `tags` | Reusable topics for tasks, technologies and formats. |
 
 Optional fields should earn their place on a result.
 
@@ -115,14 +115,18 @@ Keep the catalogue text-only. Authors can link to visual examples on their
 own sites. The index stores no images and makes no requests to those sites
 when a reader searches or opens a listing.
 
-Each kind has a manifest containing the first 12 cards, counts, popular
-tags and ordered SHA-256 hashes. Each hash names a file under
+Each kind has a manifest containing the first 12 cards, counts, up to
+ten common topics for that kind and ordered SHA-256 hashes. Each hash names a file under
 `data/objects/`. A card block holds up to 96 summaries, and a search file
 holds up to 384 lines of normalized text. The line number across these files
 identifies a card within one manifest. Only the static detail page carries
 the longer description and highlighted code.
 
 - Browsing starts with the manifest and fetches a card block when needed.
+- **All topics** loads the alphabetized tag list for the current kind.
+  The full list of 221 topics takes 2,233 bytes before compression.
+  The picker searches this list locally. Kinds with ten topics or fewer
+  already have all their topics in the manifest.
 - The first query or tag filter loads the selected kind’s search files in
   parallel with `Engine.gather`. A kind with at most 12 entries can search
   its manifest directly. The app waits for all search files to report
@@ -141,12 +145,13 @@ about 2 KiB of description on every fourth package.
 | Catalogue | Source YAML | Initial manifest | Largest search file | All search text |
 | --- | ---: | ---: | ---: | ---: |
 | 99 entries before editing | 22,131 | 2,978 | 12,518 | 12,518 |
-| Same 99 with revised summaries and full descriptions | 52,346 | 3,265 | 14,188 | 14,188 |
-| 10,000 synthetic packages | 7,323,060 | 11,912 | 57,055 | 1,485,533 |
+| Same 99 with short descriptions | 52,346 | 3,265 | 14,188 | 14,188 |
+| Same 99 with expanded descriptions and 221 topics | 88,325 | 3,867 | 17,783 | 17,783 |
+| 10,000 synthetic packages | 7,323,060 | 11,928 | 57,055 | 1,485,533 |
 
 All 99 detail pages now have descriptions. Twelve include a Roc example.
-Only changes to card fields such as summaries and tags affect the sizes
-of the manifest and search files. The build tests compare the same listing
+Descriptions stay out of the manifest and search files. The Markdown
+export uses separate files that the browser app never requests. The build tests compare the same listing
 with and without a description.
 
 In a local Chrome test with compression and immutable caching enabled, a

@@ -15,7 +15,7 @@ Presentation : [Grid, Compact]
 
 Location : { query : Catalog.Query, presentation : Presentation }
 
-Model : { query : Catalog.Query, retry : U64, presentation : Presentation }
+Model : { query : Catalog.Query, retry : U64, presentation : Presentation, filters_open : Bool }
 
 Status : [
 	Loading,
@@ -48,12 +48,12 @@ Screen : { status : Status, page : DirectoryPage }
 initial : Str -> Model
 initial = |uri| {
 	var $query = Catalog.start
-	var $presentation = Grid
+	var $presentation = Compact
 	pairs = Url.parse(uri).map_ok(|url| url.query_pairs()) ?? []
 	for (name, value) in pairs {
 		match name {
-			"view" if value == "list" => {
-				$presentation = Compact
+			"view" if value == "grid" => {
+				$presentation = Grid
 			}
 			"kind" => {
 				scope = Catalog.parse_scope(value) ?? All
@@ -76,7 +76,7 @@ initial = |uri| {
 			_ => {}
 		}
 	}
-	{ query: $query, retry: 0, presentation: $presentation }
+	{ query: $query, retry: 0, presentation: $presentation, filters_open: False }
 }
 
 location : Location -> Str
@@ -99,8 +99,8 @@ location = |{ query, presentation }| {
 	if query.page != 1 {
 		$url = $url.append_query_param("page", query.page.to_str())
 	}
-	if presentation == Compact {
-		$url = $url.append_query_param("view", "list")
+	if presentation == Grid {
+		$url = $url.append_query_param("view", "grid")
 	}
 	$url.to_str().drop_prefix("/")
 }
@@ -117,6 +117,7 @@ empty = {
 	manifest: {
 		projects: [],
 		topics: [],
+		topic_file: "",
 		counts: Dict.empty(),
 		keys: [],
 		cards: [],
@@ -151,7 +152,7 @@ view = |model| {
 						"search",
 						query.map(|current| current.term),
 						[
-							Engine.attr("placeholder", "Search by name, URL or keyword…"),
+							Engine.attr("placeholder", "Search by name, URL or keyword"),
 							Engine.attr("id", "search"),
 							Engine.attr("autocomplete", "off"),
 						],
@@ -319,13 +320,26 @@ results = |model, { index, matches }| {
 			)
 			state = model.lift()
 			sidebar = index.lift()
-			Engine.derive(
+			# Keep the last page mounted while a manifest or block is in flight.
+			# The gathers above own all I/O.
+			Engine.resource(
 				answer,
+				{
+					init: { status: Loading, page: { projects: [], total: 0 } },
+					pending: retain_page,
+					plan: |_current| [],
+					resolve: |current, _request, _result| current,
+				},
 				|screen| directory(state.lift(), { index: sidebar.lift(), screen }),
 			)
 		},
 	)
 }
+
+retain_page : Screen, Screen -> Screen
+retain_page = |previous, current| if current.status == Loading {
+	{ ..current, page: previous.page }
+} else current
 
 assemble : { manifest : Catalog.Manifest, matches : Matches, files : Responses } -> Screen
 assemble = |{ manifest, matches, files }| {
@@ -382,20 +396,142 @@ assemble = |{ manifest, matches, files }| {
 
 view_button : State(ctx, Model), Presentation -> Elem(ctx)
 view_button = |model, presentation| {
-	option = match presentation {
-		Grid => { name: "Grid view", icon: "tiles" }
-		Compact => { name: "Compact list", icon: "rows" }
+	label = match presentation {
+		Grid => "Grid"
+		Compact => "List"
 	}
 	Engine.element(
 		"button",
 		[
-			Engine.class(option.icon),
-			Html.aria_label(option.name),
-			Engine.attr("title", option.name),
 			Html.flag("aria-pressed", model.signal().map(|state| state.presentation == presentation)),
 			Engine.on_click(model.update(|state| { ..state, presentation })),
 		],
-		[],
+		[Engine.text(label)],
+	)
+}
+
+topic_buttons : State(ctx, Model), Signal(ctx, List(Str)) -> Elem(ctx)
+topic_buttons = |model, items| Html.div(
+	"topics",
+	[
+		Engine.each(
+			items.map(Engine.Rows.by_position),
+			|row| {
+				active = model.lift_row()
+				topic = row.item()
+				pressed = active.signal().map2(topic, |state, tag| state.query.topic == Tagged(tag))
+				Html.button_s(
+					topic,
+					[Html.flag("aria-pressed", pressed)],
+					active.update_by(
+						topic,
+						|state, tag| {
+							choice = if (state.query.topic == Tagged(tag)) AnyTopic else Tagged(tag)
+							{
+								..state,
+								query: {
+									..state.query,
+									page: 1,
+									topic: choice,
+								},
+							}
+						},
+					),
+				)
+			},
+		),
+	],
+)
+
+TopicResult : [Loading, Found(List(Str)), Failed]
+
+resolve_topics : TopicResult, Str, Try(Str, Engine.HttpError) -> TopicResult
+resolve_topics = |_old, _digest, response| match response {
+	Err(_) => Failed
+	Ok(body) => match Json.parse(body) {
+		Ok(items) => Found(items)
+		Err(_) => Failed
+	}
+}
+
+matching_topics : TopicResult, Str -> List(Str)
+matching_topics = |response, filter| match response {
+	Found(all) => {
+		needle = filter.trim().with_ascii_lowercased()
+		all.keep_if(|tag| tag.with_ascii_lowercased().contains(needle))
+	}
+	_ => []
+}
+
+topic_finder : State(ctx, Model), Signal(ctx, TopicResult) -> Elem(ctx)
+topic_finder = |model, answer| Engine.state(
+	"",
+	|term| {
+		items = answer.lift().map2(term.signal(), matching_topics)
+		message = answer.lift().map2(
+			items,
+			|response, matching| match response {
+				Loading => "Loading topics…"
+				Failed => "Couldn’t load topics. Close and reopen to retry."
+				Found(_) if matching.is_empty() => "No matching topics."
+				Found(_) => ""
+			},
+		)
+		Html.div(
+			"topic-finder",
+			[
+				Html.text_input(
+					Engine.const("Find a topic"),
+					"search",
+					term.signal(),
+					[Engine.attr("placeholder", "Find a topic")],
+					term.set_value(|_old, value| value),
+				),
+				Html.p_s(message, [Engine.attr("aria-live", "polite")]),
+				topic_buttons(model.lift(), items),
+			],
+		)
+	},
+)
+
+topic_browser : State(ctx, Model), Signal(ctx, Index) -> Elem(ctx)
+topic_browser = |model, index| {
+	digest = index.map(|current| current.manifest.topic_file)
+	Engine.state(
+		False,
+		|expanded| {
+			visible = expanded.signal()
+			viewer = model.lift()
+			file = digest.lift()
+			Html.div(
+				"topic-browser",
+				[
+					Engine.when(
+						visible.map2(file, |show, path| show and !path.is_empty()),
+						|| Engine.resource(
+							file,
+							{
+								init: Loading,
+								pending: |_old, _path| Loading,
+								plan: |path| [fetch({ path, retry: 0 })],
+								resolve: resolve_topics,
+							},
+							|answer| topic_finder(viewer.lift(), answer),
+						),
+						|| topic_buttons(viewer, index.lift().map(|current| current.manifest.topics)),
+					),
+					Engine.when(
+						file.map(|path| !path.is_empty()),
+						|| Html.button_s(
+							visible.map(|show| if (show) "Fewer topics" else "All topics"),
+							[Engine.class("expand-topics"), Html.flag("aria-expanded", visible)],
+							expanded.update(|show| !show),
+						),
+						|| Engine.text(""),
+					),
+				],
+			)
+		},
 	)
 }
 
@@ -406,7 +542,8 @@ directory = |model, { index, screen }| {
 	phase = screen.map(
 		|current| match current.status {
 			Ready => ShowPage
-			Loading => ShowProgress
+			Loading if current.page.projects.is_empty() => ShowProgress
+			Loading => ShowPage
 			Failed(_) => ShowRetry
 		},
 	)
@@ -418,9 +555,18 @@ directory = |model, { index, screen }| {
 				[],
 				[
 					Engine.element(
+						"button",
+						[
+							Engine.class("show-filters"),
+							Html.flag("aria-expanded", model.signal().map(|state| state.filters_open)),
+							Engine.on_click(model.update(|state| { ..state, filters_open: !state.filters_open })),
+						],
+						[Engine.text("Filter by type or topic")],
+					),
+					Engine.element(
 						"h2",
 						[],
-						[Engine.text("Project type")],
+						[Engine.text("Browse")],
 					),
 					Html.div(
 						"types",
@@ -455,43 +601,14 @@ directory = |model, { index, screen }| {
 					Engine.element(
 						"h2",
 						[],
-						[Engine.text("Common tags")],
+						[Engine.text("Topics")],
 					),
-					Html.div(
-						"topics",
-						[
-							Engine.each(
-								index.map(|current| Engine.Rows.by_position(current.manifest.topics)),
-								|row| {
-									active = model.lift_row()
-									topic = row.item()
-									pressed = active.signal().map2(topic, |state, tag| state.query.topic == Tagged(tag))
-									Html.button_s(
-										topic,
-										[Html.flag("aria-pressed", pressed)],
-										active.update_by(
-											topic,
-											|state, tag| {
-												choice = if (state.query.topic == Tagged(tag)) AnyTopic else Tagged(tag)
-												{
-													..state,
-													query: {
-														..state.query,
-														page: 1,
-														topic: choice,
-													},
-												}
-											},
-										),
-									)
-								},
-							),
-						],
-					),
+					topic_browser(model, index),
 				],
 			),
-			Html.div(
-				"results",
+			Engine.element(
+				"section",
+				[Engine.class("results"), Html.flag("aria-busy", screen.map(|current| current.status == Loading))],
 				[
 					Html.div(
 						"toolbar",
@@ -500,8 +617,20 @@ directory = |model, { index, screen }| {
 								"h2",
 								[Engine.attr("aria-live", "polite")],
 								[
-									Engine.text_s(query.map(|now| Catalog.category(now.scope).label)),
 									Html.span_s(page.map(|current| current.total.to_str()), []),
+									Engine.text_s(
+										query.map2(
+											page,
+											|now, current| {
+												label = Catalog.category(now.scope)
+												if current.total == 1 {
+													if (now.scope == All) " project" else " ${label.slug}"
+												} else {
+													if (now.scope == All) " projects" else " ${label.label.with_ascii_lowercased()}"
+												}
+											},
+										),
+									),
 								],
 							),
 							Engine.when(
@@ -515,7 +644,7 @@ directory = |model, { index, screen }| {
 							),
 							Html.div(
 								"presentation",
-								[view_button(model, Grid), view_button(model, Compact)],
+								[view_button(model, Compact), view_button(model, Grid)],
 							),
 						],
 					),
@@ -524,7 +653,7 @@ directory = |model, { index, screen }| {
 						|| Html.button_s(
 							query.map(
 								|now| match now.topic {
-									Tagged(tag) => "Tag: ${tag}  ×"
+									Tagged(tag) => "${tag}  ×"
 									AnyTopic => ""
 								},
 							),
@@ -550,7 +679,7 @@ directory = |model, { index, screen }| {
 							ShowRetry,
 						],
 						|stage| match stage {
-							ShowPage => listings(model, page)
+							ShowPage => listings(model, screen)
 							ShowProgress => Html.div("notice", [Engine.text("Loading projects…")])
 							ShowRetry => Html.div(
 								"notice",
@@ -576,12 +705,14 @@ directory = |model, { index, screen }| {
 	)
 }
 
-listings : State(ctx, Model), Signal(ctx, DirectoryPage) -> Elem(ctx)
-listings = |model, filtered| {
+listings : State(ctx, Model), Signal(ctx, Screen) -> Elem(ctx)
+listings = |model, screen| {
+	filtered = screen.map(|current| current.page)
 	query = model.signal().map(|state| state.query)
 	pages = filtered.map(|page| (page.total + Catalog.page_size - 1) // Catalog.page_size)
-	Html.div(
-		"listings",
+	Engine.element(
+		"div",
+		[Engine.class("listings"), Engine.attr_presence("inert", screen.map(|current| if (current.status == Loading) Present("") else Absent))],
 		[
 			Engine.when(
 				filtered.map(|page| page.projects.is_empty()),
@@ -648,25 +779,31 @@ card = |model, row| {
 		[Engine.class_s(kind.map(|slug| "card ${slug}"))],
 		[
 			Html.div(
-				"card-head",
+				"identity",
 				[
-					Engine.element(
-						"h3",
-						[],
+					Html.div(
+						"card-head",
 						[
 							Engine.element(
-								"a",
-								[Engine.attr_s("href", row.field(|project| project.path))],
-								[Engine.text_s(row.field(|project| project.title))],
+								"h3",
+								[],
+								[
+									Engine.element(
+										"a",
+										[Engine.attr_s("href", row.field(|project| project.path))],
+										[Engine.text_s(row.field(|project| project.title))],
+									),
+								],
 							),
+							Html.span_s(kind, [Engine.class("kind")]),
 						],
 					),
-					Html.span_s(kind, [Engine.class("kind")]),
+					Engine.element(
+						"a",
+						[Engine.class("url"), Engine.attr_s("href", row.field(|project| project.url))],
+						[Engine.text_s(row.field(|project| project.url.drop_prefix("https://")))],
+					),
 				],
-			),
-			Html.span_s(
-				row.field(|project| project.url.drop_prefix("https://")),
-				[Engine.class("url")],
 			),
 			Html.p_s(row.field(|project| project.summary), []),
 			Html.div(
@@ -696,6 +833,12 @@ card = |model, row| {
 	)
 }
 
+## The topic picker searches the available vocabulary, preserving exact tag names.
+expect matching_topics(Found(["cli", "http", "https"]), " HTTP ") == ["http", "https"]
+
+## A malformed topic file does not look like an empty result.
+expect resolve_topics(Loading, "", Ok("broken")) == Failed
+
 ## Unrecognized parameters and page zero open the first page.
 expect initial("/?kind=invalid&page=0").query == Catalog.start
 
@@ -708,12 +851,20 @@ expect {
 		topic: Tagged("cli"),
 		page: 2,
 	}
-	restored = initial("/roc-awesome/${location({ query, presentation: Compact })}")
-	restored.query == query and restored.presentation == Compact
+	restored = initial("/roc-awesome/${location({ query, presentation: Grid })}")
+	restored.query == query and restored.presentation == Grid
 }
 
-## Grid view keeps existing search URLs unchanged.
-expect location({ query: Catalog.start, presentation: Grid }) == ""
+## Existing list links still open in the default view.
+expect initial("/?view=list").presentation == Compact and location({ query: Catalog.start, presentation: Compact }) == ""
+
+## Loading preserves the previous page, but errors and empty results replace it.
+expect {
+	old = { status: Ready, page: { projects: [], total: 20 } }
+	loading = { status: Loading, page: { projects: [], total: 0 } }
+	failed = { ..loading, status: Failed(InvalidBlock) }
+	retain_page(old, loading).page == old.page and retain_page(old, failed) == failed and retain_page(old, { ..loading, status: Ready }).page.total == 0
+}
 
 ## A malformed response is distinct from a failed download.
 expect loaded(

@@ -1,12 +1,12 @@
 
 # Roc Awesome
 
-A collection of links to awesome roc things.
+Packages, platforms, tools and examples for the Roc programming language.
 
-This branch includes a prototype of the [searchable directory](docs/running.md).
-Its source is [index.yaml](index.yaml). To add or update a project, see the
-[entry template](docs/entry-template.md). The original lists below remain
-available during the spike.
+The [searchable directory](docs/running.md) and [Markdown index](docs/llms.md)
+both use [index.yaml](index.yaml). To add or update a project, follow the
+[entry guide](docs/entry-template.md). Each pull request builds the site.
+The lists below remain available during the spike.
 
 - **Repository** [roc-lang/roc](https://github.com/roc-lang/roc)
 - **Language Reference** [docs/langref](https://github.com/roc-lang/roc/tree/main/docs/langref)

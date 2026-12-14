@@ -19,12 +19,11 @@ Page :: Str.{
 		url = escape(links.project.to_str())
 		kind = Catalog.category(Only(listing.kind)).slug
 		tags = Str.join_with(
-			listing.tags.map(|tag| "<span>${escape(tag)}</span>"),
+			listing.tags.map(topic_link),
 			"",
 		)
 		destinations = Str.join_with(
 			[
-				link("Visit project", Ok(links.project)),
 				link("Documentation", links.docs),
 				link("Examples", links.examples),
 				link("Source", links.source),
@@ -32,23 +31,23 @@ Page :: Str.{
 			"",
 		)
 		content =
-			\\<div class="kind ${kind}">${kind}</div>
+			\\<div class="metadata"><span class="kind">${kind}</span><div class="tags">${tags}</div></div>
 			\\<h1>${title}</h1>
 			\\<a class="url" href="${url}">${url}</a>
 			\\<p class="intro">${escape(listing.summary)}</p>
-			\\<div class="tags">${tags}</div>
 			\\<div class="links">${destinations}</div>
 			\\${render(description)}
-		document({ title, content })
+		document({ title, content, markdown: listing.path.drop_prefix("p/").replace_first(".html", ".md") })
 	}
 
 	contribute : Str -> Page
 	contribute = |guide| {
 		intro = guide.split_first("## Writing and updating entries").map_ok(|parts| parts.before) ?? guide
 		body = render(intro).replace_first("<h2>", "<h1>").replace_first("</h2>", "</h1>")
-		repository = link("Open the repository", Ok("https://github.com/lukewilliamboswell/roc-awesome"))
+		repository = link("Open the repository", Ok(repository_url))
 		document({
 			title: "Contribute",
+			markdown: "contribute.md",
 			content: "${body}<div class=\"links\">${repository}</div>",
 		})
 	}
@@ -57,8 +56,18 @@ Page :: Str.{
 	to_str = |Page.(html)| html
 }
 
-document : { title : Str, content : Str } -> Page
-document = |{ title, content }| {
+repository_url : Url
+repository_url = "https://github.com/lukewilliamboswell/roc-awesome"
+
+# Extract just the encoded query so the link also works under a site prefix.
+topic_link : Str -> Str
+topic_link = |tag| match repository_url.append_query_param("tag", tag).query() {
+	Some(query) => "<a href=\"../?${escape(query)}\">${escape(tag)}</a>"
+	None => escape(tag)
+}
+
+document : { title : Str, content : Str, markdown : Str } -> Page
+document = |{ title, content, markdown }| {
 	html =
 		\\<!doctype html>
 		\\<html lang="en">
@@ -68,12 +77,14 @@ document = |{ title, content }| {
 		\\<title>${title} · Roc Awesome</title>
 		\\<link rel="stylesheet" href="../style.css">
 		\\<link rel="icon" href="../mark.svg">
-		\\<script defer src="../ui.js"></script>
+		\\<link rel="describedby" href="../llms.txt">
+		\\<link rel="alternate" type="text/markdown" href="${escape(markdown)}">
+		\\<script src="../ui.js"></script>
 		\\</head>
 		\\<body>
-		\\<header><nav>
+		\\<header>
 		\\<a class="brand" href="../">Roc Awesome</a>
-		\\<a href="../">← Directory</a>
+		\\<nav><a href="../">Project index</a>
 		\\<button class="theme" aria-label="Toggle color theme"></button>
 		\\</nav></header>
 		\\<main class="detail">${content}</main>
@@ -90,7 +101,7 @@ escape = |text| text
 
 link : Str, Try(Url, [Missing]) -> Str
 link = |label, destination| match destination {
-	Ok(url) => "<a class=\"out\" href=\"${escape(url.to_str())}\">${escape(label)} ↗</a>"
+	Ok(url) => "<a class=\"out\" href=\"${escape(url.to_str())}\">${escape(label)}</a>"
 	Err(Missing) => ""
 }
 
@@ -193,4 +204,7 @@ expect {
 expect render("<b>inline</b> ![figure](image.png)\n\n<section>ignored</section>") == "<p>inline </p>\n"
 
 ## HTML attribute values and link text are escaped independently.
-expect link("A & B", Ok("https://example.org/a?b=1&c=2")) == "<a class=\"out\" href=\"https://example.org/a?b=1&amp;c=2\">A &amp; B ↗</a>"
+expect link("A & B", Ok("https://example.org/a?b=1&c=2")) == "<a class=\"out\" href=\"https://example.org/a?b=1&amp;c=2\">A &amp; B</a>"
+
+## A topic containing a query delimiter still selects just one topic.
+expect topic_link("a&b") == "<a href=\"../?tag=a%26b\">a&amp;b</a>"

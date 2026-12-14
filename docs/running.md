@@ -14,8 +14,11 @@ python -m http.server 8173 --bind 127.0.0.1 --directory dist
 
 Open [the directory](http://127.0.0.1:8173/) or [search for roc-parser](http://127.0.0.1:8173/?q=roc-parser)
 to try the highlighted examples. Press `/` to focus search. Filter by kind
-or tag. Choose **Compact list** to see more results at once. Copy the URL
-to share the search, filters, page and view.
+or topic. **All topics** opens a search box for the selected type's tags.
+Types with ten or fewer topics show them all.
+The project title opens the local description. The address below it goes
+to the publisher. Copy the browser URL to share a search, filters, page
+and view. Wide screens also have a two-column grid.
 
 Run the commands in order. The Signals build replaces `site/dist/`.
 The catalogue build fills it with data and static pages. After a YAML edit,
@@ -23,6 +26,10 @@ rerun `roc build.roc` from `site/` and refresh the browser. Use both steps
 for a clean build after removing or moving a project, or changing the app
 or its assets. Serve the contents of `site/dist/` over HTTP with the
 appropriate MIME types for JavaScript modules and WebAssembly.
+
+On Windows, if replacing `dist` fails with `PermissionDenied`, close any
+terminal or file viewer using the output directory and rebuild from
+`site/`. A fresh checkout also avoids the directory replacement step.
 
 ## How it works
 
@@ -40,6 +47,8 @@ appropriate MIME types for JavaScript modules and WebAssembly.
   loads the selected file through Signals and updates the browser URL.
   [Catalog.roc](../site/Catalog.roc) defines the shared file format and
   local filtering. [The design notes](index-research.md) include size measurements.
+- [Llm.roc](../site/Llm.roc) publishes a [Markdown index](llms.md) for
+  readers and assistants that don't run JavaScript.
 
 ## Appearance
 
@@ -50,7 +59,24 @@ The colors live in `site/style.css`. The site uses installed fonts and
 local SVGs. It starts with the browser’s color preference and remembers
 a manual choice on that device.
 
-## Caching on a static host
+## GitHub Pages
+
+The [Pages workflow](../.github/workflows/pages.yml) checks formatting,
+runs both Roc suites and builds the app and catalogue. It checks the generated
+files under a project path and uploads the `github-pages` artifact. Pull
+requests stop there. Only a push to `main` or a manual run on `main` can
+start the separate deploy job.
+
+To enable publishing, choose **GitHub Actions** under **Settings → Pages →
+Build and deployment → Source** in the repository. After the workflow is
+on `main`, run it from the Actions tab or push a new commit to `main`.
+The project site uses the path `/roc-awesome/`. Its Markdown index is
+`/roc-awesome/llms.txt`.
+
+GitHub Pages sets its own cache headers. Hashed filenames keep changed
+files distinct, but the app cannot choose cache lifetimes on that host.
+
+## Other static hosts
 
 The build writes a [Cloudflare Pages-style `_headers` file](https://developers.cloudflare.com/pages/configuration/headers/)
 for a site served at the domain root. Hosts that ignore it, including the
@@ -72,15 +98,24 @@ catalogue tests.
 ```sh
 roc test --opt=dev build.roc
 roc test --opt=dev main.roc
-roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc signals.roc
+roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc signals.roc
 ```
+
+After building, run `node tests/site.mjs` from the repository root to
+check local links, hashes and Markdown coverage. This uses Node's standard
+library and reads only the generated site.
 
 For a browser smoke test, open the directory with the network panel visible.
 Verify a single `data/all.json` request for catalogue data on startup.
 Choose Packages and type `parser`. Further typing should reuse the search
-text, fetching new card blocks only when needed. Switch to **Compact list**
-and confirm the view changes without another catalogue request. Reload
+text, fetching new card blocks only when needed. On a wide screen, switch
+to **Grid** and check that this makes no new catalogue request. Reload
 the filtered URL, open roc-parser and copy its example. The copied text should
 contain only Roc source. Try a query with no matches and clear the filters.
+
+With network throttling on, open the next page and scroll to a project
+near the bottom. Open it and go back. Check that the same project stays
+in view as the results load. Select a topic near the end of the list.
+The page should scroll once when the new results arrive.
 
 For Roc changes, follow the [Roc Style Guide](https://gist.github.com/lukewilliamboswell/241a4e8adb7c89c7e0e02f1d303a8fa1).

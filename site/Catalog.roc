@@ -21,6 +21,7 @@ Catalog :: [].{
 	Manifest : {
 		counts : Dict(Str, U64),
 		topics : List(Str),
+		topic_file : Str,
 		projects : List(Project),
 		keys : List(Str),
 		cards : List(Str),

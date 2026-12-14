@@ -9,6 +9,7 @@ import cli.Stdout
 import cli.Url
 import parser.Yaml
 import Catalog
+import Llm
 import Page
 
 Submission : {
@@ -23,7 +24,7 @@ Submission : {
 	description : Try(Str, [Missing]),
 }
 
-Publication : { project : Catalog.Project, page : Page }
+Publication : { project : Catalog.Project, page : Page, markdown : Llm }
 
 # Parse each link at the YAML boundary and validate the whole input before writing.
 prepare : Str -> Try(List(Publication), _)
@@ -86,19 +87,18 @@ prepare = |source| {
 			tags: submission.tags,
 			path,
 		}
-		page = Page.project(
-			project,
-			{
-				links: {
-					project: submission.url,
-					docs: submission.docs,
-					examples: submission.examples,
-					source: submission.source,
-				},
-				description: submission.description ?? "",
+		details = {
+			links: {
+				project: submission.url,
+				docs: submission.docs,
+				examples: submission.examples,
+				source: submission.source,
 			},
-		)
-		$publications = $publications.append({ project, page })
+			description: submission.description ?? "",
+		}
+		page = Page.project(project, details)
+		markdown = Llm.project(project, details)
+		$publications = $publications.append({ project, page, markdown })
 	}
 	Ok($publications)
 }
@@ -122,8 +122,8 @@ alphabetical = |left, right| {
 	first.len().order_relative_to(second.len())
 }
 
-popular_topics : List(Catalog.Project) -> List(Str)
-popular_topics = |projects| {
+ranked_topics : List(Catalog.Project) -> List(Str)
+ranked_topics = |projects| {
 	var $counts = Dict.empty()
 	for project in projects {
 		for tag in project.tags {
@@ -133,8 +133,7 @@ popular_topics = |projects| {
 	counts = $counts
 	counts.keys()
 		.sort_with(alphabetical)
-		.sort_by_reversed(|tag| counts.get(tag) ?? crash "popular_topics: keys came from counts")
-		.take_first(10)
+		.sort_by_reversed(|tag| counts.get(tag) ?? crash "ranked_topics: keys came from counts")
 }
 
 write! = |{ name, content }| Path.write_utf8!(Path.utf8("dist/${name}"), content)
@@ -146,7 +145,7 @@ publish! = |content| {
 }
 
 # Select all matching content using the same ordering for keys and cards.
-publish_scope! = |group, { counts, topics, scope }| {
+publish_scope! = |group, { counts, scope }| {
 	var $keys = []
 	var $cards = []
 	var $start = 0.U64
@@ -161,10 +160,16 @@ publish_scope! = |group, { counts, topics, scope }| {
 			$start = $start + Catalog.block_size
 		}
 	}
+	ranked = ranked_topics(group)
+	topics = ranked.take_first(10)
+	topic_file = if ranked.len() > topics.len() {
+		publish!(Json.to_str(ranked.sort_with(alphabetical)))?
+	} else ""
 	manifest : Catalog.Manifest
 	manifest = {
 		counts,
 		topics,
+		topic_file,
 		projects: group.take_first(Catalog.page_size),
 		keys: $keys,
 		cards: $cards,
@@ -180,6 +185,7 @@ cache_headers = || {
 	fresh = [
 		"/",
 		"/index.html",
+		"/llms.txt",
 		"/p/*",
 		"/style.css",
 		"/mark.svg",
@@ -198,7 +204,9 @@ main! = |_args| {
 	Path.create_all!(Path.utf8("dist/${Catalog.object_root}"))?
 	Path.create_all!("dist/p")?
 	write!({ name: "p/contribute.html", content: Page.contribute(guide).to_str() })?
+	write!({ name: "p/contribute.md", content: guide })?
 	for publication in publications {
+		write!({ name: Llm.path(publication.project), content: publication.markdown.to_str() })?
 		write!({ name: publication.project.path, content: publication.page.to_str() })?
 	}
 	projects = publications.map(|publication| publication.project)
@@ -211,13 +219,11 @@ main! = |_args| {
 		Dict.empty(),
 		|acc, scope| acc.insert(Catalog.category(scope).slug, matches(scope).len()),
 	)
-	topics = popular_topics(projects)
 	for scope in Catalog.scopes {
 		publish_scope!(
 			matches(scope),
 			{
 				counts,
-				topics,
 				scope,
 			},
 		)?
@@ -228,6 +234,9 @@ main! = |_args| {
 		"mark.svg",
 	] {
 		write!({ name: asset, content: Path.read_utf8!(Path.utf8(asset))? })?
+	}
+	for document in Llm.catalogue(projects) {
+		write!(document)?
 	}
 	write!({ name: "_headers", content: cache_headers() })?
 	Stdout.line!("Built ${projects.len().to_str()} entries")?
@@ -273,4 +282,33 @@ expect {
 	short = prepare(entry)?.first()?
 	long = prepare("${entry}\n  description: |-\n    Read a `widget`")?.first()?
 	short.project == long.project and long.page.to_str().contains("Read a <code>widget</code>")
+}
+
+## Projects sharing a display name keep separate Markdown pages and publisher links.
+expect {
+	source =
+		\\- url: https://example.org/alice/data
+		\\  kind: package
+		\\  title: Data
+		\\  tags: [csv]
+		\\  summary: Read CSV
+		\\  docs: https://example.org/alice/docs
+		\\  description: |-
+		\\    ```roc
+		\\    value = "<x>"
+		\\    ```
+		\\- url: https://example.org/bob/data
+		\\  kind: package
+		\\  title: Data
+		\\  tags: [json]
+		\\  summary: Read JSON
+	match prepare(source)? {
+		[alice, bob] => {
+			has_docs = alice.markdown.to_str().contains("Documentation <https://example.org/alice/docs>") and !bob.markdown.to_str().contains("Documentation")
+			has_code = alice.markdown.to_str().contains("```roc\nvalue = \"<x>\"\n```")
+			has_project = bob.markdown.to_str().contains("Project <https://example.org/bob/data>")
+			Llm.path(alice.project) != Llm.path(bob.project) and has_docs and has_code and has_project
+		}
+		_ => False
+	}
 }
