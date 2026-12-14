@@ -39,7 +39,10 @@ help readers.
 
 ## Optional description
 
-Use a few short paragraphs to help someone decide whether to try the project.
+Give a reader a detail that helps them decide whether to try the project.
+For example, the roc-xlsx entry explains that cells hold text, so a postcode
+like `0800` keeps its leading zero. Skip the description when the summary
+already covers what you know.
 You can include inline code and fenced code blocks. Mark Roc examples with
 `roc` for syntax highlighting. This fictional chart package illustrates
 how to show a small input alongside the explanation.
@@ -100,6 +103,12 @@ tutorials in your docs. Use `examples` to link to visual material on your site.
    Omit missing fields. Keep links in the dedicated fields. The description
    renderer supports paragraphs, headings, emphasis, inline code and fenced
    code blocks. It omits raw HTML, images, tables and lists.
+
+Read the draft once for accuracy and once for wording. Check each link,
+API name and example against the material the publisher supplies. Cut
+repeated claims and adjectives that tell the reader how to feel.
+See the [Human Writing guide](https://gist.github.com/lukewilliamboswell/d233264c1285f907d3442e5a923a9888)
+for examples.
 
 ## Optional prompt for an AI assistant
 

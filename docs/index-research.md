@@ -140,8 +140,14 @@ about 2 KiB of description on every fourth package.
 
 | Catalogue | Source YAML | Initial manifest | Largest search file | All search text |
 | --- | ---: | ---: | ---: | ---: |
-| 99 README entries | 22,131 | 2,978 | 12,518 | 12,518 |
+| 99 entries before editing | 22,131 | 2,978 | 12,518 | 12,518 |
+| Same 99 with revised summaries and full descriptions | 52,346 | 3,265 | 14,188 | 14,188 |
 | 10,000 synthetic packages | 7,323,060 | 11,912 | 57,055 | 1,485,533 |
+
+All 99 detail pages now have descriptions. Twelve include a Roc example.
+Only changes to card fields such as summaries and tags affect the sizes
+of the manifest and search files. The build tests compare the same listing
+with and without a description.
 
 In a local Chrome test with compression and immutable caching enabled, a
 cold search for `9999` fetched 27 search files and one card block. The

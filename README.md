@@ -69,14 +69,14 @@ available during the spike.
 - [niclas-ahden/roc-xml](https://github.com/niclas-ahden/roc-xml): Simple XML generation
 - [niclas-ahden/roc-zip](https://github.com/niclas-ahden/roc-zip): Create and extract basic ZIP archives in Roc
 - [obust/terrocotta](https://github.com/obust/terrocotta): GUI library with a Clay-style layout engine and MVU architecture, rendering via roc-ray
-- [roc-lang/http](https://github.com/roc-lang/http): HTTP client
+- [roc-lang/http](https://github.com/roc-lang/http): HTTP request and response types for use across platforms
 - [roc-lang/path](https://github.com/roc-lang/path): OS filesystem path manipulation
 - [roc-lang/unicode](https://github.com/roc-lang/unicode): Unicode text processing (grapheme clusters, code points)
 
 ## Roc Platforms
 
-- [D35P4C1T0/rocboy](https://github.com/D35P4C1T0/rocboy): A cycle-accurate Game Boy (DMG) and Game Boy Color (CGB) emulator
-- [grayrest/roc-tower-platform](https://github.com/grayrest/roc-tower-platform): Web servers with pure handlers, built on Rust's hyper/Tower and SQLite
+- [D35P4C1T0/rocboy](https://github.com/D35P4C1T0/rocboy): Game Boy and Game Boy Color emulator with a custom Roc platform for x86-64 Linux
+- [grayrest/roc-tower-platform](https://github.com/grayrest/roc-tower-platform): Build HTTP servers with pure handlers and SQLite. Requires the author’s compiler patches
 - [GW-Jack/concave](https://github.com/GW-Jack/concave): A Convex-style Roc platform for building reactive, scale-to-zero web applications
 - [lukewilliamboswell/basic-ssg](https://lukewilliamboswell.github.io/basic-ssg/): Static Site Generation
 - [lukewilliamboswell/roc-star](https://github.com/lukewilliamboswell/roc-star): Correctness and Performance tooling for pure Roc code
@@ -114,10 +114,10 @@ Glue scripts generate the host-side bindings for a platform in a given language.
 - [Karakatiza666/roc-cloudflare-workers-cli](https://github.com/Karakatiza666/roc-cloudflare-workers-cli): Companion CLI for the Cloudflare Workers platform: project setup and Wrangler config checks
 - [Karakatiza666/roc-reify-nightlies](https://github.com/Karakatiza666/roc-reify-nightlies): Nightly releases of a Roc compiler fork with reflection support
 - [Karakatiza666/roc-syntax-mcp](https://www.npmjs.com/package/roc-syntax-mcp): MCP server that teaches coding agents Roc, platforms and packages, checks the code and provides Hoogle-style function search
-- [roc-lang/release-package](https://github.com/roc-lang/release-package): A workflow for building, testing, and publishing Roc packages
+- [roc-lang/release-package](https://github.com/roc-lang/release-package): GitHub Actions for publishing Roc packages and platforms
 - [roc-lang/roc-overlay](https://github.com/roc-lang/roc-overlay): A Nix flake to easily install Roc new-compiler nightlies
 - [roc-lang/roc-vscode](https://github.com/roc-lang/roc-vscode): VSCode plugin
-- [roc-lang/setup-roc](https://github.com/roc-lang/setup-roc): GitHub Action to install Roc — supports new-compiler nightlies (`version: nightly-new-compiler`)
+- [roc-lang/setup-roc](https://github.com/roc-lang/setup-roc): Install Roc in GitHub Actions on Linux, macOS and Windows
 
 ## Roc Applications / Showcases
 
