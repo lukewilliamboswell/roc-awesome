@@ -23,16 +23,17 @@ jobs:
       - name: Check the Roc app and catalogue builder
         working-directory: site
         run: |
-          roc fmt --check main.roc Directory.roc Catalog.roc Page.roc Llm.roc build.roc signals.roc
+          roc fmt --check main.roc Directory.roc Catalog.roc Page.roc Llm.roc build.roc check_site.roc signals.roc
           roc test --opt=dev main.roc
           roc test --opt=dev build.roc
       - name: Build the site
         working-directory: site
         run: |
-          roc signals.roc build --no-prerender
           roc build.roc
+          roc signals.roc build --no-prerender
       - name: Check generated links under the project path
-        run: node tests/site.mjs
+        working-directory: site
+        run: roc check_site.roc
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site/dist

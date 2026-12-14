@@ -1,4 +1,8 @@
 /site/dist/
+/site/public/data/
+/site/public/p/
+/site/public/llms.txt
+/site/public/_headers
 /site/.signals/
 /site/*.exe
 /site/*.pdb

@@ -47,7 +47,8 @@ Llm :: Str.{
 			\\
 			\\> A community index of projects for the current Roc compiler.
 			\\
-			\\Look up a project by kind, then follow its title for the full entry.
+			\\Choose a category or title range to see project summaries and tags.
+			\\Follow a project title in that list for the full entry and examples.
 			\\Use the publisher's complete URL to distinguish projects with the same name.
 			\\Check the publisher's documentation for release URLs and compiler requirements.
 			\\Contributors supply the examples. The directory does not run them.
@@ -82,12 +83,20 @@ group_by_title = |entries, label| {
 		group = entries.sublist({ start: $start, len: group_size })
 		first = group.first() ?? crash "nonempty group starts within the catalogue"
 		last = group.last() ?? crash "nonempty group has a final project"
-		range = if (group.len() == 1) plain(first.title) else "${plain(first.title)} – ${plain(last.title)}"
+		count = group.len().to_str()
+		kind = label.with_ascii_lowercased()
+		caption = if group.len() == 1 {
+			plain(first.title)
+		} else if entries.len() == group.len() {
+			"All ${count} ${kind}"
+		} else {
+			"${plain(first.title)} through ${plain(last.title)} (${count} ${kind})"
+		}
 		content = "# Roc ${label}\n\n${Str.join_with(group.map(row), "\n")}\n"
 		digest = Crypto.SHA256.hash(content.to_utf8()).to_hex()
 		name = "${Catalog.object_root}/${digest}.md"
 		$files = $files.append({ name, content })
-		$links = $links.append("- [${range}](${name})")
+		$links = $links.append("- [${caption}](${name})")
 		$start = $start + group_size
 	}
 	{ heading: "## ${label}\n\n${Str.join_with($links, "\n")}", files: $files }
@@ -137,7 +146,7 @@ expect {
 		[first, last, root] => {
 			digest = Crypto.SHA256.hash(last.content.to_utf8()).to_hex()
 			has_group = last.name == "${Catalog.object_root}/${digest}.md" and last.content == "# Roc Packages\n\n- [Example](../../p/7.md) Read dates. (dates) <https://example.org/user/calendar>\n"
-			has_links = root.content.contains("](${first.name})") and root.content.contains("](${last.name})")
+			has_links = root.content.contains("[Example through Example (48 packages)](${first.name})") and root.content.contains("[Example](${last.name})")
 			has_index = root.name == "llms.txt" and !root.content.contains("## Tools")
 			first.name != last.name and has_group and has_links and has_index
 		}

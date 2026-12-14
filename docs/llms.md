@@ -3,7 +3,9 @@
 Start at [llms.txt](http://127.0.0.1:8173/llms.txt) on the
 [local preview](running.md). The catalogue build writes this file alongside
 the app. It follows the [llms.txt proposal](https://llmstxt.org/) and uses
-relative links so the same files work under a site prefix.
+relative links so the same files work under a site prefix. The preview
+server declares UTF-8 for text and Markdown to preserve punctuation and
+non-English names.
 
 For example, to find a CSV parser, open the title range containing
 `roc-parser` under **Packages**. Search the summaries and tags for `csv`.

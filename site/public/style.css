@@ -91,12 +91,16 @@ aside h2 {font-size:23px; margin:9px 0 15px}
 .filter[aria-pressed="true"] span {color:inherit}
 .filter[aria-pressed="true"]::after {content:""; position:absolute; top:calc(50% - 3px); left:-15px; height:6px; width:6px; border-radius:50%; background:currentColor}
 .topics,.tags,.links {display:flex; flex-wrap:wrap; gap:0 14px}
-.topic-finder input {color:var(--ink); background:var(--surface); width:100%; padding:6px 9px; border:1px solid var(--rule-strong); margin:0 0 8px}
-.topic-finder .topics {display:block; max-height:42vh; overflow-y:auto; scrollbar-width:thin}
-.topic-finder button {display:block; text-align:left; max-width:100%}
+/* The full vocabulary shares the results width, including on phones. */
+.topic-finder {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px 18px; border-top:1px solid var(--rule); padding:18px 0}
+.topic-finder input {color:var(--ink); background:var(--surface); width:100%; max-width:25rem; padding:8px 12px; border:1px solid var(--rule-strong); border-radius:3px}
+.topic-finder .topics {grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,100%),1fr)); gap:3px 14px; max-height:50vh; overflow-y:auto; scrollbar-width:thin}
+.topic-finder button {text-align:left}
 .topic-finder button:focus-visible {outline-offset:-1px}
 .topic-finder p {font-size:14px; color:var(--muted)}
-.expand-topics {font-size:15px; font-weight:600; margin-top:12px}
+.expand-topics {font-size:15px; font-weight:600}
+.expand-topics::after {content:" ▾"}
+.expand-topics[aria-expanded="true"]::after {content:" ▴"}
 .topics button {line-height:2.1; font-size:15px; overflow-wrap:anywhere}
 .topics button,.tags>*,.links a,.clear,.notice button,.notice a {text-decoration:underline; text-decoration-color:var(--rule-strong)}
 .topics button:hover,.tags>*:hover,.links a:hover,.clear:hover {text-decoration-color:currentColor}
@@ -169,7 +173,7 @@ pre {overflow:auto; margin:0; padding:16px 20px}
   aside h2 {display:none}
   .types {display:grid; grid-template-columns:repeat(2,1fr); gap:0 28px; margin-bottom:10px}
   .filter[aria-pressed="true"]::after {display:none}
-  .topic-browser {border-top:1px solid var(--rule); padding:10px 0 20px}
+  aside .topics {border-top:1px solid var(--rule); padding:10px 0 20px}
   .toolbar {margin-top:6px}
 }
 @media(max-width:680px) {
@@ -180,7 +184,9 @@ pre {overflow:auto; margin:0; padding:16px 20px}
   .search {height:45px; padding:0 11px; gap:9px}
   .search input {font-size:16px}
   kbd {display:none}
-  .toolbar {gap:12px; flex-wrap:wrap}
+  .toolbar {gap:10px; flex-wrap:wrap}
+  .toolbar .clear {order:1}
+  .topic-finder .topics {grid-template-columns:repeat(2,minmax(0,1fr))}
   .toolbar h2 {font-size:20px}
   .compact .card,.grid .card {grid-template-columns:1fr; grid-template-areas:"identity" "summary" "tags"; gap:5px; padding:18px 0}
   .card-head {justify-content:space-between}

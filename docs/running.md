@@ -2,30 +2,43 @@
 
 Start in the repository root with Roc 0.1.0 on your path. The first build
 needs network access for the pinned build dependencies. Projects listed in
-[index.yaml](../index.yaml) are never fetched or compiled. Python is only
-used here as a local static file server.
+[index.yaml](../index.yaml) are never fetched or compiled.
 
 ```sh
 cd site
-roc signals.roc build --no-prerender
 roc build.roc
-python -m http.server 8173 --bind 127.0.0.1 --directory dist
+roc signals.roc serve --port 8173
 ```
 
 Open [the directory](http://127.0.0.1:8173/) or [search for roc-parser](http://127.0.0.1:8173/?q=roc-parser)
 to try the highlighted examples. Press `/` to focus search. Filter by kind
-or topic. **All topics** opens a search box for the selected type's tags.
-Types with ten or fewer topics show them all.
+or topic. **All topics** opens a searchable list in the main panel. Choosing
+a topic closes the panel and filters the projects. Click **Roc Awesome**
+to return home. Back restores your previous search.
 The project title opens the local description. The address below it goes
 to the publisher. Copy the browser URL to share a search, filters, page
 and view. Wide screens also have a two-column grid.
 
-Run the commands in order. The Signals build replaces `site/dist/`.
-The catalogue build fills it with data and static pages. After a YAML edit,
-rerun `roc build.roc` from `site/` and refresh the browser. Use both steps
-for a clean build after removing or moving a project, or changing the app
-or its assets. Serve the contents of `site/dist/` over HTTP with the
-appropriate MIME types for JavaScript modules and WebAssembly.
+Signals prints the address it picked if the port is busy. It watches the
+app and reloads the browser on changes. After editing the YAML or entry
+template, run `roc build.roc` again in a second terminal in `site/`.
+This replaces the generated directories `public/data/` and `public/p/`
+and rewrites `public/llms.txt` and `public/_headers`.
+
+## Build a release
+
+From `site/`, generate the catalogue before building the app.
+
+```sh
+roc build.roc
+roc signals.roc build --no-prerender
+roc check_site.roc
+```
+
+Signals copies `public/` into `dist/` and adds the app and its hashed
+runtime files. Deploy the contents of `dist/`. The last command checks
+the generated files locally, including links relative to `/roc-awesome/`,
+data hashes, search text, topics and Markdown coverage.
 
 On Windows, if replacing `dist` fails with `PermissionDenied`, close any
 terminal or file viewer using the output directory and rebuild from
@@ -55,7 +68,7 @@ terminal or file viewer using the output directory and rebuild from
 The site uses the light and dark palettes from roc-automation’s
 [documentation stylesheet](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/site.css)
 and [syntax highlighter](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/SyntaxHighlight.roc).
-The colors live in `site/style.css`. The header uses `contours.svg` as a mask
+The colors live in `site/public/style.css`. The header uses `contours.svg` as a mask
 for the theme’s link color. The pattern fades out above the results and
 disappears in print and forced colors mode. The site starts with the
 browser’s color preference and remembers a manual choice on that device.
@@ -80,8 +93,8 @@ files distinct, but the app cannot choose cache lifetimes on that host.
 ## Other static hosts
 
 The build writes a [Cloudflare Pages-style `_headers` file](https://developers.cloudflare.com/pages/configuration/headers/)
-for a site served at the domain root. Hosts that ignore it, including the
-local Python server, need equivalent server settings for long-lived caching.
+for a site served at the domain root. Hosts that ignore it need equivalent
+server settings for long-lived caching.
 Adjust the paths when deploying under a prefix.
 
 - Revalidate HTML, manifests and unversioned assets on each visit.
@@ -99,12 +112,8 @@ catalogue tests.
 ```sh
 roc test --opt=dev build.roc
 roc test --opt=dev main.roc
-roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc signals.roc
+roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc check_site.roc signals.roc
 ```
-
-After building, run `node tests/site.mjs` from the repository root to
-check local links, hashes and Markdown coverage. This uses Node's standard
-library and reads only the generated site.
 
 For a browser smoke test, open the directory with the network panel visible.
 Verify a single `data/all.json` request for catalogue data on startup.

@@ -16,6 +16,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const app = document.getElementById('app');
   if (!app) return;
+  // The header lives outside the Signals mount. Follow the same history
+  // subscription as Back and Forward without reloading the directory.
+  const home = document.querySelector('a.brand');
+  home.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || !app.querySelector('.directory') ||
+        app.hasAttribute('data-roc-failed')) return;
+
+    event.preventDefault();
+    if (location.href !== home.href) history.pushState(null, '', home.href);
+    // pushState itself doesn't notify history subscribers.
+    window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+    window.scrollTo(0, 0);
+  });
+
   window.addEventListener('pagehide', () => {
     history.replaceState({ ...history.state, directoryY: window.scrollY }, '');
   });

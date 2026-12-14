@@ -136,7 +136,7 @@ ranked_topics = |projects| {
 		.sort_by_reversed(|tag| counts.get(tag) ?? crash "ranked_topics: keys came from counts")
 }
 
-write! = |{ name, content }| Path.write_utf8!(Path.utf8("dist/${name}"), content)
+write! = |{ name, content }| Path.write_utf8!(Path.utf8("public/${name}"), content)
 
 publish! = |content| {
 	digest = Crypto.SHA256.hash(content.to_utf8()).to_hex()
@@ -185,7 +185,6 @@ cache_headers = || {
 	fresh = [
 		"/",
 		"/index.html",
-		"/llms.txt",
 		"/p/*",
 		"/style.css",
 		"/favicon.svg",
@@ -194,7 +193,8 @@ cache_headers = || {
 	].map(|path| "${path}\n  Cache-Control: no-cache")
 	immutable = ["/${Catalog.object_root}/*", "/assets/*"].map(|path|
 		"${path}\n  Cache-Control: public, max-age=31536000, immutable")
-	Str.join_with(immutable.concat(manifests).concat(fresh), "\n\n")
+	text_index = "/llms.txt\n  Content-Type: text/plain; charset=utf-8\n  Cache-Control: no-cache"
+	Str.join_with(immutable.concat(manifests).concat(fresh).append(text_index), "\n\n")
 }
 
 main! : List(OsStr) => Try({}, _)
@@ -202,8 +202,15 @@ main! = |_args| {
 	source = Path.read_utf8!("../index.yaml")?
 	publications = prepare(source)?
 	guide = Path.read_utf8!("../docs/entry-template.md")?
-	Path.create_all!(Path.utf8("dist/${Catalog.object_root}"))?
-	Path.create_all!("dist/p")?
+	# Only these two directories contain generated files. Remove stale pages
+	# and unused blocks before Signals copies public/ into the release.
+	for folder in [Path.utf8("public/data"), Path.utf8("public/p")] {
+		if Path.exists!(folder)? {
+			Path.delete_all!(folder)?
+		}
+	}
+	Path.create_all!(Path.utf8("public/${Catalog.object_root}"))?
+	Path.create_all!("public/p")?
 	write!({ name: "p/contribute.html", content: Page.contribute(guide).to_str() })?
 	write!({ name: "p/contribute.md", content: guide })?
 	for publication in publications {
@@ -228,14 +235,6 @@ main! = |_args| {
 				scope,
 			},
 		)?
-	}
-	for asset in [
-		"style.css",
-		"ui.js",
-		"favicon.svg",
-		"contours.svg",
-	] {
-		write!({ name: asset, content: Path.read_utf8!(Path.utf8(asset))? })?
 	}
 	for document in Llm.catalogue(projects) {
 		write!(document)?

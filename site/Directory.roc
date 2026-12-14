@@ -15,7 +15,7 @@ Presentation : [Grid, Compact]
 
 Location : { query : Catalog.Query, presentation : Presentation }
 
-Model : { query : Catalog.Query, retry : U64, presentation : Presentation, filters_open : Bool }
+Model : { query : Catalog.Query, retry : U64, presentation : Presentation, filters_open : Bool, topics_open : Bool }
 
 Status : [
 	Loading,
@@ -76,7 +76,7 @@ initial = |uri| {
 			_ => {}
 		}
 	}
-	{ query: $query, retry: 0, presentation: $presentation, filters_open: False }
+	{ query: $query, retry: 0, presentation: $presentation, filters_open: False, topics_open: False }
 }
 
 location : Location -> Str
@@ -108,7 +108,7 @@ location = |{ query, presentation }| {
 navigate : Location -> List(Engine.Ask({}, [Refused]))
 navigate = |current| {
 	suffix = location(current)
-	[Engine.command(Engine.replace(if (suffix.is_empty()) "?" else suffix))]
+	[Engine.command(Engine.replace(if (suffix.is_empty()) "./" else suffix))]
 }
 
 empty : Index
@@ -139,6 +139,16 @@ view = |model| {
 	Html.div(
 		"directory",
 		[
+			Engine.watch(
+				Engine.const({}),
+				|_unit| [Engine.popstate({})],
+				model.on_result(
+					|state, _unit, result| match result {
+						Ok(uri) => initial(uri)
+						Err(Refused) => state
+					},
+				),
+			),
 			Engine.watch_changes(
 				model.signal().map(|state| { query: state.query, presentation: state.presentation }),
 				navigate,
@@ -159,6 +169,7 @@ view = |model| {
 						model.set_value(
 							|state, term| {
 								..state,
+								topics_open: False,
 								query: {
 									..state.query,
 									term,
@@ -404,7 +415,7 @@ view_button = |model, presentation| {
 		"button",
 		[
 			Html.flag("aria-pressed", model.signal().map(|state| state.presentation == presentation)),
-			Engine.on_click(model.update(|state| { ..state, presentation })),
+			Engine.on_click(model.update(|state| { ..state, presentation, topics_open: False })),
 		],
 		[Engine.text(label)],
 	)
@@ -429,6 +440,8 @@ topic_buttons = |model, items| Html.div(
 							choice = if (state.query.topic == Tagged(tag)) AnyTopic else Tagged(tag)
 							{
 								..state,
+								topics_open: False,
+								filters_open: False,
 								query: {
 									..state.query,
 									page: 1,
@@ -474,7 +487,8 @@ topic_finder = |model, answer| Engine.state(
 				Loading => "Loading topics…"
 				Failed => "Couldn’t load topics. Close and reopen to retry."
 				Found(_) if matching.is_empty() => "No matching topics."
-				Found(_) => ""
+				Found(_) if matching.len() == 1 => "1 topic"
+				Found(_) => "${matching.len().to_str()} topics"
 			},
 		)
 		Html.div(
@@ -484,7 +498,7 @@ topic_finder = |model, answer| Engine.state(
 					Engine.const("Find a topic"),
 					"search",
 					term.signal(),
-					[Engine.attr("placeholder", "Find a topic")],
+					[Engine.attr("placeholder", "Find a topic"), Engine.attr("autocomplete", "off")],
 					term.set_value(|_old, value| value),
 				),
 				Html.p_s(message, [Engine.attr("aria-live", "polite")]),
@@ -494,44 +508,36 @@ topic_finder = |model, answer| Engine.state(
 	},
 )
 
+topic_toggle : State(ctx, Model) -> Elem(ctx)
+topic_toggle = |model| {
+	visible = model.signal().map(|state| state.topics_open)
+	Html.button_s(
+		visible.map(|show| if (show) "Close topics" else "All topics"),
+		[Engine.class("expand-topics"), Html.flag("aria-expanded", visible)],
+		model.update(|state| { ..state, topics_open: !state.topics_open, filters_open: False }),
+	)
+}
+
 topic_browser : State(ctx, Model), Signal(ctx, Index) -> Elem(ctx)
 topic_browser = |model, index| {
-	digest = index.map(|current| current.manifest.topic_file)
-	Engine.state(
-		False,
-		|expanded| {
-			visible = expanded.signal()
-			viewer = model.lift()
-			file = digest.lift()
-			Html.div(
-				"topic-browser",
-				[
-					Engine.when(
-						visible.map2(file, |show, path| show and !path.is_empty()),
-						|| Engine.resource(
-							file,
-							{
-								init: Loading,
-								pending: |_old, _path| Loading,
-								plan: |path| [fetch({ path, retry: 0 })],
-								resolve: resolve_topics,
-							},
-							|answer| topic_finder(viewer.lift(), answer),
-						),
-						|| topic_buttons(viewer, index.lift().map(|current| current.manifest.topics)),
-					),
-					Engine.when(
-						file.map(|path| !path.is_empty()),
-						|| Html.button_s(
-							visible.map(|show| if (show) "Fewer topics" else "All topics"),
-							[Engine.class("expand-topics"), Html.flag("aria-expanded", visible)],
-							expanded.update(|show| !show),
-						),
-						|| Engine.text(""),
-					),
-				],
-			)
-		},
+	file = index.map(|current| current.manifest.topic_file)
+	Engine.when(
+		model.signal().map(|state| state.topics_open),
+		|| Engine.when(
+			file.map(|path| path.is_empty()),
+			|| topic_finder(model, index.map(|current| Found(current.manifest.topics))),
+			|| Engine.resource(
+				file,
+				{
+					init: Loading,
+					pending: |_old, _path| Loading,
+					plan: |path| [fetch({ path, retry: 0 })],
+					resolve: resolve_topics,
+				},
+				|answer| topic_finder(model.lift(), answer),
+			),
+		),
+		|| Engine.text(""),
 	)
 }
 
@@ -559,7 +565,7 @@ directory = |model, { index, screen }| {
 						[
 							Engine.class("show-filters"),
 							Html.flag("aria-expanded", model.signal().map(|state| state.filters_open)),
-							Engine.on_click(model.update(|state| { ..state, filters_open: !state.filters_open })),
+							Engine.on_click(model.update(|state| { ..state, filters_open: !state.filters_open, topics_open: False })),
 						],
 						[Engine.text("Filter by type or topic")],
 					),
@@ -584,6 +590,7 @@ directory = |model, { index, screen }| {
 											model.update(
 												|state| {
 													..state,
+													topics_open: False,
 													query: {
 														..state.query,
 														scope,
@@ -601,9 +608,9 @@ directory = |model, { index, screen }| {
 					Engine.element(
 						"h2",
 						[],
-						[Engine.text("Topics")],
+						[Engine.text("Common topics")],
 					),
-					topic_browser(model, index),
+					topic_buttons(model, index.map(|current| current.manifest.topics)),
 				],
 			),
 			Engine.element(
@@ -638,10 +645,11 @@ directory = |model, { index, screen }| {
 								|| Html.button(
 									"Clear filters",
 									[Engine.class("clear")],
-									model.update(|state| { ..state, query: Catalog.start }),
+									model.update(|state| { ..state, topics_open: False, query: Catalog.start }),
 								),
 								|| Engine.text(""),
 							),
+							topic_toggle(model),
 							Html.div(
 								"presentation",
 								[view_button(model, Compact), view_button(model, Grid)],
@@ -671,6 +679,7 @@ directory = |model, { index, screen }| {
 						),
 						|| Engine.text(""),
 					),
+					topic_browser(model, index),
 					Engine.switch(
 						phase,
 						[
@@ -723,7 +732,7 @@ listings = |model, screen| {
 						Html.button(
 							"Show all projects",
 							[],
-							model.update(|state| { ..state, query: Catalog.start }),
+							model.update(|state| { ..state, topics_open: False, query: Catalog.start }),
 						),
 					],
 				),
@@ -818,6 +827,7 @@ card = |model, row| {
 								tag.item(),
 								|state, value| {
 									..state,
+									topics_open: False,
 									query: {
 										..state.query,
 										topic: Tagged(value),
