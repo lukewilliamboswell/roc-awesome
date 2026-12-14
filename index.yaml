@@ -254,18 +254,6 @@
 
     The platform exposes files, processes and standard input and output. Its `Restricted` module lets the app specify which system operations and paths it needs. The `cat` example shows how to apply restrictions more than once. The platform targets Linux on x86-64 and ARM64.
 
-- url: "https://roc.lynrummy.com/"
-  kind: "showcase"
-  title: "Steve Howell’s Roc projects"
-  summary: "Browser games, a BASIC interpreter and a live chat server, with notes on how they work."
-  tags: ["learning", "games", "web", "graphics"]
-  docs: "https://roc.lynrummy.com/tutorial/"
-  examples: "https://roc.lynrummy.com/safari/"
-  description: |-
-    Steve Howell’s collection pairs programs you can try in the browser with accounts of how he built them. You can play a board game against the computer, plan a delivery route through Seattle or look inside a live chat server.
-
-    For a guided introduction to Roc, open the Safari Ride screensaver and follow the accompanying book. On one stretch of road a cat might cross, a bird might fly over, or nothing might happen. Steve models those alternatives with a tag union, a type that lists the possible cases. The book takes its code samples directly from the program.
-
 - url: "https://github.com/roc-lang/roc"
   kind: "resource"
   title: "Roc compiler"
@@ -464,6 +452,35 @@
     `roc-cfw` prepares projects that use the Roc platform for Cloudflare Workers. It reads the platform URL in your app header to find the right JavaScript files. The `roc-cfw init` command adds a starter program and configuration for Wrangler, Cloudflare’s deployment tool.
 
     After compiling the app, run `roc-cfw sync --check` to catch configuration problems before uploading. The `deploy` command uses Wrangler to upload a new version and can make requests to selected URLs to check the result. The deployment guide explains when it can roll back a failed update.
+
+- url: "https://github.com/phagenlocher/roc-color"
+  kind: "package"
+  title: "roc-color"
+  summary: "Style terminal output with ANSI colors, bold text, italics and underlining."
+  tags: ["terminal", "cli", "formatting"]
+  keywords: ["truecolor", "rgb", "colours"]
+  docs: "https://phagenlocher.github.io/roc-color/"
+  examples: "https://github.com/phagenlocher/roc-color/tree/main/examples"
+  description: |-
+    A test runner can print a bold red `FAIL` next to the name of a failing test. Pass the styles and the label to `formatWith`. It returns a string with the terminal escape codes included, ready to print alongside the rest of the message.
+
+    You can choose named colors, pick from a 256-color palette or supply an RGB value in decimal or hex. The terminal determines which colors it can display.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        color: "<roc-color URL>",
+    }
+
+    import pf.Stdout
+    import color.Color exposing [bold, formatWith, red]
+
+    main! = |_args| {
+        label = formatWith([bold, red], "FAIL")
+        Stdout.line!("${label} expected 4, got 5")?
+        Ok({})
+    }
+    ```
 
 - url: "https://github.com/niclas-ahden/roc-crc32"
   kind: "package"

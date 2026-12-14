@@ -40,7 +40,6 @@ graduates to the main **[README.md](README.md)**.
 - [shritesh/roc-image](https://github.com/shritesh/roc-image): Image library with PNG export.
 - [Subtlesplendor/roc-data](https://github.com/Subtlesplendor/roc-data): Helpful types like Stack, Queue, Bag
 - [Subtlesplendor/roc-parser](https://github.com/Subtlesplendor/roc-parser): Port of Elm's Parser library
-- [phagenlocher/roc-color](https://github.com/phagenlocher/roc-color): Colors for the terminal
 
 ## Roc Platforms 🏢
 - [bhansconnect/roc-fuzz](https://github.com/bhansconnect/roc-fuzz): Fuzzing
