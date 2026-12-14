@@ -7,7 +7,8 @@ relative links so the same files work under a site prefix. The preview
 server declares UTF-8 for text and Markdown to preserve punctuation and
 non-English names.
 
-For example, to find a CSV parser, open the title range containing
+Each category lists official Roc projects first, followed by community
+projects. For example, to find a CSV parser, open the community range containing
 `roc-parser` under **Packages**. Search the summaries and tags for `csv`.
 Follow the project title for its Markdown page, including the example
 and links to the publisher's documentation. Resolve each link relative

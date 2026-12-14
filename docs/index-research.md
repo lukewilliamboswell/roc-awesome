@@ -47,7 +47,7 @@ Two cases from the [current list](../README.md) illustrate why this matters.
 | Required field | What readers get |
 | --- | --- |
 | `url` | The publisher's full project URL, which identifies the entry and opens the starting page. |
-| `kind` | A filter for `package`, `platform`, `tool`, `template`, `showcase` or `resource`. |
+| `kind` | A filter for `platform`, `package`, `resource` or `showcase`. Tools and templates are resources. |
 | `summary` | One sentence describing a concrete task or use case. |
 | `tags` | Reusable topics for tasks, technologies and formats. |
 
@@ -68,8 +68,12 @@ and a prompt contributors can give an AI assistant.
 
 - **Reward clear explanations.** Search the submitted URL, title, summary and
   tags. Use tags as filters. Extra prose and repeated keywords should never
-  boost a result. Give matching projects equal treatment
-  regardless of host, popularity or submission order.
+  boost a result.
+- **Identify the publisher.** Results show projects published under
+  `github.com/roc-lang/` first, with a star and an Official badge. Within
+  each group the directory shows platforms, packages, resources and
+  showcases, then sorts by title within each kind. The badge identifies
+  the GitHub organisation and makes no compatibility claim.
 - **Make good documentation easy to reach.** Put the supplied docs and examples
   links on the expanded card and the detail page. An author can improve their own guide or release
   instructions without updating the index every time they publish.
@@ -127,10 +131,11 @@ identifies a card within one manifest.
   Opening a card fetches one HTML fragment with links and highlighted code.
   The app checks the fragment against the digest on the card before displaying it.
 - **All topics** loads the alphabetized tag list for the current kind.
-  The full list of 221 topics takes 2,233 bytes before compression.
+  The full list of 222 topics takes 2,241 bytes before compression.
   The picker searches this list locally. Kinds with ten topics or fewer
   already have all their topics in the manifest.
-- The first query or tag filter loads the selected kind’s search files in
+- Typing a query starts a global search. Selecting a kind or topic then
+  narrows the results. The first query or tag filter loads search files in
   parallel with `Engine.gather`. A kind with at most 12 entries can search
   its manifest directly. The app waits for all search files to report
   accurate counts. A failed file offers a retry.
@@ -151,6 +156,7 @@ about 2 KiB of description on every fourth package.
 | Same 99 with short descriptions | 52,346 | 3,265 | 14,188 | 14,188 |
 | Same 99 with expanded descriptions and 221 topics | 88,325 | 3,867 | 17,783 | 17,783 |
 | Same 99 with card previews and detail hashes | 88,325 | 7,098 | 17,783 | 17,783 |
+| Same 99 with four categories and official projects first | 88,572 | 7,110 | 17,909 | 17,909 |
 | 10,000 synthetic packages | 7,323,060 | 11,928 | 57,055 | 1,485,533 |
 
 All 99 detail pages now have descriptions. Twelve include a Roc example.

@@ -2,6 +2,7 @@
 /site/public/data/
 /site/public/p/
 /site/public/llms.txt
+/site/public/license.txt
 /site/public/_headers
 /site/.signals/
 /site/*.exe

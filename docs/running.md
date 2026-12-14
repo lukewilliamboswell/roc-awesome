@@ -11,8 +11,10 @@ roc signals.roc serve --port 8173
 ```
 
 Open [the directory](http://127.0.0.1:8173/) or [search for roc-parser](http://127.0.0.1:8173/?q=roc-parser)
-to try the highlighted examples. Press `/` to focus search. Filter by kind
-or topic. **All topics** opens a searchable list in the main panel. Choosing
+to try the highlighted examples. Press `/` to focus search. Typing searches
+the whole directory and clears any previous category or topic. Pick a
+category or topic to narrow the matches. Click it again to remove it.
+**All topics** opens a searchable list in the main panel. Choosing
 a topic closes the panel and filters the projects. Click **Roc Awesome**
 to return home. Back restores your previous search.
 
@@ -26,7 +28,7 @@ Signals prints the address it picked if the port is busy. It watches the
 app and reloads the browser on changes. After editing the YAML or entry
 template, run `roc build.roc` again in a second terminal in `site/`.
 This replaces the generated directories `public/data/` and `public/p/`
-and rewrites `public/llms.txt` and `public/_headers`.
+and rewrites `public/llms.txt`, `public/license.txt` and `public/_headers`.
 
 ## Build a release
 
@@ -59,7 +61,7 @@ A fresh checkout also avoids the directory replacement step.
   together. The build writes `p/*.html` for details, `data/<kind>.json` for each type's
   manifest and `data/objects/<sha256>.txt` for search text, card blocks,
   topics and individual card details.
-  The `all` kind spans all entries.
+  The `all.json` manifest supports global search across all four categories.
 - [Directory.roc](../site/Directory.roc) owns the search and filter state,
   loads the selected file through Signals and updates the browser URL.
   [Catalog.roc](../site/Catalog.roc) defines the shared file format and
@@ -121,7 +123,8 @@ roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc ch
 
 For a browser smoke test, open the directory with the network panel visible.
 Verify a single `data/all.json` request for catalogue data on startup.
-Choose Packages and type `parser`. Further typing should reuse the search
+Choose Platforms and type `roc-parser`. The package should appear even
+though you started with platforms. Further typing should reuse the search
 text, fetching new card blocks only when needed. Check that each card
 fills the results column on desktop and mobile. Reload the filtered URL.
 Expand roc-parser, check for one new detail request

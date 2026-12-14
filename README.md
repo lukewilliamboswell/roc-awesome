@@ -1,12 +1,15 @@
 
 # Roc Awesome
 
-Packages, platforms, tools and examples for the Roc programming language.
+Platforms, packages, resources and showcases for the Roc programming language.
 
 The [searchable directory](docs/running.md) and [Markdown index](docs/llms.md)
 both use [index.yaml](index.yaml). To add or update a project, follow the
 [entry guide](docs/entry-template.md). Each pull request builds the site.
 The lists below remain available during the spike.
+
+This repository uses the [Universal Permissive License 1.0](LICENSE).
+Listed projects have their own licences.
 
 - **Repository** [roc-lang/roc](https://github.com/roc-lang/roc)
 - **Language Reference** [docs/langref](https://github.com/roc-lang/roc/tree/main/docs/langref)

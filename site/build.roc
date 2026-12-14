@@ -126,6 +126,14 @@ alphabetical = |left, right| {
 	first.len().order_relative_to(second.len())
 }
 
+## Cards and their search lines share this order, even across page boundaries.
+ordered_projects : List(Catalog.Project) -> List(Catalog.Project)
+ordered_projects = |projects| {
+	by_title = projects.sort_with(|left, right| alphabetical(left.title, right.title))
+	by_kind = Catalog.kinds.fold([], |rows, kind| rows.concat(by_title.keep_if(|row| row.kind == kind)))
+	by_kind.keep_if(Catalog.is_official).concat(by_kind.drop_if(Catalog.is_official))
+}
+
 ranked_topics : List(Catalog.Project) -> List(Str)
 ranked_topics = |projects| {
 	var $counts = Dict.empty()
@@ -193,6 +201,7 @@ cache_headers = || {
 		"/",
 		"/index.html",
 		"/p/*",
+		"/license.txt",
 		"/style.css",
 		"/favicon.svg",
 		"/contours.svg",
@@ -209,6 +218,7 @@ main! = |_args| {
 	source = Path.read_utf8!("../index.yaml")?
 	publications = prepare(source)?
 	guide = Path.read_utf8!("../docs/entry-template.md")?
+	license = Path.read_utf8!("../LICENSE")?
 	# Only these two directories contain generated files. Remove stale pages
 	# and unused blocks before Signals copies public/ into the release.
 	for folder in [Path.utf8("public/data"), Path.utf8("public/p")] {
@@ -218,6 +228,7 @@ main! = |_args| {
 	}
 	Path.create_all!(Path.utf8("public/${Catalog.object_root}"))?
 	Path.create_all!("public/p")?
+	write!({ name: "license.txt", content: license })?
 	write!({ name: "p/contribute.html", content: Page.contribute(guide).to_str() })?
 	write!({ name: "p/contribute.md", content: guide })?
 	for publication in publications {
@@ -227,8 +238,7 @@ main! = |_args| {
 		write!({ name: Llm.path(publication.project), content: publication.markdown.to_str() })?
 		write!({ name: publication.project.path, content: publication.page.to_str() })?
 	}
-	projects = publications.map(|publication| publication.project)
-		.sort_with(|left, right| alphabetical(left.title, right.title))
+	projects = ordered_projects(publications.map(|publication| publication.project))
 	matches = |scope| match scope {
 		All => projects
 		Only(kind) => projects.keep_if(|project| project.kind == kind)
@@ -279,13 +289,33 @@ expect {
 }
 
 ## Reject unknown fields instead of silently omitting them.
-expect prepare("- url: https://example.org/\n  kind: tool\n  summary: Demo\n  tags: [demo]\n  typo: bad").is_err()
+expect prepare("- url: https://example.org/\n  kind: resource\n  summary: Demo\n  tags: [demo]\n  typo: bad").is_err()
 
 ## Entry URLs must use HTTPS.
-expect prepare("- url: http://example.org/\n  kind: tool\n  summary: Demo\n  tags: [demo]").is_err()
+expect prepare("- url: http://example.org/\n  kind: resource\n  summary: Demo\n  tags: [demo]").is_err()
 
 ## A prefix comes before a longer title regardless of ASCII case.
 expect alphabetical("ROc", "roc-parser") == Before
+
+## Publisher takes precedence over category, then titles sort within a category.
+expect {
+	entry = prepare("- url: https://example.org/a\n  kind: package\n  summary: Parse JSON\n  tags: [json]")?.first()?.project
+	rows = ordered_projects([
+		{ ..entry, title: "A", kind: Showcase },
+		{ ..entry, title: "b" },
+		{ ..entry, title: "Z", kind: Resource, url: "https://github.com/roc-lang/roc" },
+		{ ..entry, title: "D", kind: Platform },
+		{ ..entry, title: "a" },
+	])
+	rows.map(|row| row.title) == ["Z", "D", "a", "b", "A"]
+}
+
+## A title, a similar owner or a link to the Roc documentation cannot grant a badge.
+expect {
+	entry = prepare("- url: https://github.com/roc-lang-tools/demo\n  kind: package\n  title: roc-lang/demo\n  docs: https://github.com/roc-lang/roc\n  summary: Demo\n  tags: [demo]")?.first()?.project
+	!Catalog.is_official(entry) and !Catalog.is_official({ ..entry, url: "https://example.org/roc-lang/demo" }) and
+		Catalog.is_official({ ..entry, url: "https://github.com/roc-lang/roc/tree/main/docs/langref" })
+}
 
 ## The excerpt strips Markdown and leaves the search text unchanged.
 expect {

@@ -8,8 +8,8 @@ on the project site so a new release alone needs no edit here.
 
 Each entry in `index.yaml` starts with a dash. Replace the sample
 values with the project's own information. The first four fields are required.
-Choose one kind from `package`, `platform`, `tool`, `template`, `showcase` or
-`resource`. Keep the full URL, even when the title is unique.
+Choose one kind from `platform`, `package`, `resource` or `showcase`.
+Keep the full URL, even when the title is unique.
 
 ```yaml
 - url: "https://github.com/lukewilliamboswell/roc-signals"
@@ -84,12 +84,13 @@ tutorials in your docs. Use `examples` to link to visual material on your site.
 
    | Kind | What readers will find |
    | --- | --- |
-   | `package` | Reusable Roc code to import |
    | `platform` | A platform on which to build an application |
-   | `tool` | Development tooling, editor support or a workflow |
-   | `template` | A starting point to copy or adapt |
+   | `package` | Reusable Roc code to import |
+   | `resource` | A guide, reference, development tool or starter template |
    | `showcase` | An application or example project to explore |
-   | `resource` | A guide, reference, article or learning resource |
+
+   Use the `tools` or `templates` tag where appropriate. The site reserves
+   the Official badge for project URLs under `https://github.com/roc-lang/`.
 
 4. Describe what someone can do in one sentence. Mention a required platform
    if the publisher specifies one. Prefer concrete terms such as “Parse CSV

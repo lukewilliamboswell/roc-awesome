@@ -59,9 +59,10 @@ Page :: Str.{
 		title = escape(listing.title)
 		url = escape(listing.url)
 		kind = Catalog.category(Only(listing.kind)).slug
+		badge = if (Catalog.is_official(listing)) "<span class=\"official\" title=\"Published by roc-lang on GitHub\">★ Official</span>" else ""
 		tags = Str.join_with(listing.tags.map(topic_link), "")
 		content =
-			\\<div class="metadata"><span class="kind">${kind}</span><div class="tags">${tags}</div></div>
+			\\<div class="metadata"><span class="kind">${kind}</span>${badge}<div class="tags">${tags}</div></div>
 			\\<h1>${title}</h1>
 			\\<a class="url" href="${url}">${url}</a>
 			\\<p class="intro">${escape(listing.summary)}</p>
@@ -113,10 +114,17 @@ document = |{ title, content, markdown }| {
 		\\<body>
 		\\<header>
 		\\<a class="brand" href="../">Roc Awesome</a>
-		\\<nav><a href="../">Project index</a>
+		\\<nav><a href="https://www.roc-lang.org/">Roc</a>
+		\\<a href="${repository_url.to_str()}">GitHub</a>
 		\\<button class="theme" aria-label="Toggle color theme"></button>
 		\\</nav></header>
 		\\<main class="detail">${content}</main>
+		\\<footer>
+		\\<span>© 2022–2026 Luke Boswell and contributors</span>
+		\\<a href="./contribute.html">Add a project</a>
+		\\<a href="../llms.txt">llms.txt</a>
+		\\<a href="../license.txt">UPL 1.0</a>
+		\\</footer>
 		\\</body></html>
 	Page.(html)
 }

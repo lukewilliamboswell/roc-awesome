@@ -1,10 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#1f5c43">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
   <style>
-    @media (prefers-color-scheme: dark) {
-      svg { fill: #98cca0 }
-      .folds { fill: #639b76 }
-    }
+    svg { fill: #1f5c43 }
+    @media (prefers-color-scheme: dark) { svg { fill: #98cca0 } }
   </style>
-  <path d="M0 1 7 3 10 8 12 4 16 6 13 7 9 12 0 15 5 9Z"/>
-  <path class="folds" fill="#498768" d="M0 1 7 3 10 8Z M0 15 5 9 10 8Z"/>
+  <path fill-rule="evenodd" d="M1 1h2v14H1z M4 1h9v2h2v2h-2v2h2v2h-2v2h2v2h-2v2H4z M6 4h5v1H6z M6 7h5v1H6z M6 10h3v1H6z"/>
 </svg>

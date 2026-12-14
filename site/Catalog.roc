@@ -1,12 +1,10 @@
 ## Shared contract between the static publisher and the Signals app.
 Catalog :: [].{
 	Kind : [
-		Package,
 		Platform,
-		Tool,
-		Template,
-		Showcase,
+		Package,
 		Resource,
+		Showcase,
 	]
 	Scope : [All, Only(Kind)]
 	Topic : [AnyTopic, Tagged(Str)]
@@ -36,26 +34,27 @@ Catalog :: [].{
 	}
 	Selection : { rows : List(U64), total : U64 }
 
+	## The unfiltered search manifest has no corresponding browse button.
+	kinds : List(Kind)
+	kinds = [Platform, Package, Resource, Showcase]
+
 	scopes : List(Scope)
-	scopes = [
-		All,
-		Only(Package),
-		Only(Platform),
-		Only(Tool),
-		Only(Template),
-		Only(Showcase),
-		Only(Resource),
-	]
+	scopes = [All].concat(kinds.map(|kind| Only(kind)))
 
 	category : Scope -> { slug : Str, label : Str }
 	category = |scope| match scope {
-		All => { slug: "all", label: "All projects" }
-		Only(Package) => { slug: "package", label: "Packages" }
+		All => { slug: "all", label: "Projects" }
 		Only(Platform) => { slug: "platform", label: "Platforms" }
-		Only(Tool) => { slug: "tool", label: "Tools" }
-		Only(Template) => { slug: "template", label: "Templates" }
-		Only(Showcase) => { slug: "showcase", label: "Showcases" }
+		Only(Package) => { slug: "package", label: "Packages" }
 		Only(Resource) => { slug: "resource", label: "Resources" }
+		Only(Showcase) => { slug: "showcase", label: "Showcases" }
+	}
+
+	## The publisher URL is validated by the builder. Match a whole GitHub owner.
+	is_official : Project -> Bool
+	is_official = |project| match project.url.with_ascii_lowercased().split_on("/") {
+		["https:", "", "github.com", "roc-lang", repo, ..] => !repo.is_empty() and !repo.starts_with("?") and !repo.starts_with("#")
+		_ => False
 	}
 
 	parse_scope : Str -> Try(Scope, [UnknownScope(Str)])

@@ -122,6 +122,15 @@ loaded = |old, _request, response| match response {
 	Err(problem) => { ..old, status: Failed(Download(problem)) }
 }
 
+## Start a fresh search across the directory. Filters can then narrow these results.
+search_directory : Model, Str -> Model
+search_directory = |state, term| {
+	..state,
+	filters_open: False,
+	topics_open: False,
+	query: { ..Catalog.start, term },
+}
+
 view : State(ctx, Model) -> Elem(ctx)
 view = |model| {
 	query = model.signal().map(|state| state.query)
@@ -143,25 +152,15 @@ view = |model| {
 				"search",
 				[
 					Html.text_input(
-						Engine.const("Search projects"),
+						Engine.const("Search the whole directory"),
 						"search",
 						query.map(|current| current.term),
 						[
-							Engine.attr("placeholder", "Search by name, URL or keyword"),
+							Engine.attr("placeholder", "Search the whole directory"),
 							Engine.attr("id", "search"),
 							Engine.attr("autocomplete", "off"),
 						],
-						model.set_value(
-							|state, term| {
-								..state,
-								topics_open: False,
-								query: {
-									..state.query,
-									term,
-									page: 1,
-								},
-							},
-						),
+						model.set_value(search_directory),
 					),
 					Engine.when(
 						query.map(|current| current.term.is_empty()),
@@ -173,16 +172,7 @@ view = |model| {
 						|| Html.button(
 							"×",
 							[Html.aria_label("Clear search")],
-							model.update(
-								|state| {
-									..state,
-									query: {
-										..state.query,
-										term: "",
-										page: 1,
-									},
-								},
-							),
+							model.update(|state| search_directory(state, "")),
 						),
 					),
 				],
@@ -545,8 +535,9 @@ directory = |model, { index, screen }| {
 					),
 					Html.div(
 						"types",
-						Catalog.scopes.map(
-							|scope| {
+						Catalog.kinds.map(
+							|kind| {
+								scope = Only(kind)
 								category = Catalog.category(scope)
 								count = index.map(|current|
 									current.manifest.counts.get(category.slug).map_ok(U64.to_str) ?? "")
@@ -562,7 +553,7 @@ directory = |model, { index, screen }| {
 													topics_open: False,
 													query: {
 														..state.query,
-														scope,
+														scope: if (state.query.scope == scope) All else scope,
 														page: 1,
 													},
 												},
@@ -602,7 +593,7 @@ directory = |model, { index, screen }| {
 												if current.total == 1 {
 													if (now.scope == All) " project" else " ${label.slug}"
 												} else {
-													if (now.scope == All) " projects" else " ${label.label.with_ascii_lowercased()}"
+													" ${label.label.with_ascii_lowercased()}"
 												}
 											},
 										),
@@ -695,7 +686,7 @@ listings = |model, screen| {
 					[
 						Engine.text("No projects match these filters."),
 						Html.button(
-							"Show all projects",
+							"Reset search",
 							[],
 							model.update(|state| { ..state, topics_open: False, query: Catalog.start }),
 						),
@@ -802,6 +793,11 @@ card = |model, row| {
 									),
 								],
 							),
+							Engine.when(
+								row.field(Catalog.is_official),
+								|| Engine.element("span", [Engine.class("official"), Engine.attr("title", "Published by roc-lang on GitHub")], [Engine.text("★ Official")]),
+								|| Engine.text(""),
+							),
 							Html.span_s(kind, [Engine.class("kind")]),
 						],
 					),
@@ -887,12 +883,18 @@ expect resolve_topics(Loading, "", Ok("broken")) == Failed
 ## Unrecognized parameters and page zero open the first page.
 expect initial("/?kind=invalid&page=0").query == Catalog.start
 
+## A query from a filtered page searches every category and topic from page one.
+expect {
+	state = initial("/?kind=platform&tag=web&page=2")
+	search_directory(state, "parser").query == { ..Catalog.start, term: "parser" }
+}
+
 ## Shareable searches restore all filters even under a site prefix.
 expect {
 	query : Catalog.Query
 	query = {
 		term: "x & y",
-		scope: Only(Tool),
+		scope: Only(Resource),
 		topic: Tagged("cli"),
 		page: 2,
 	}

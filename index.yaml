@@ -76,10 +76,10 @@
     You write queries and updates in Roc. A JavaScript client subscribes to each query over a WebSocket, a connection that stays open between browser and server. Switching rooms changes the subscription. You can run the app locally or use PostgreSQL for storage.
 
 - url: "https://github.com/lukewilliamboswell/embed-roc-in-dotnet"
-  kind: "tool"
+  kind: "resource"
   title: "embed-roc-in-dotnet"
   summary: "A demonstration of calling a Roc program from a .NET application."
-  tags: ["bindings", "dotnet", "csharp", "embedding", "platforms", "ffi"]
+  tags: ["bindings", "dotnet", "csharp", "embedding", "platforms", "ffi", "tools"]
   description: |-
     In this demo, a C# application runs a Roc program inside the same process. The build combines the Roc program and a small adapter into a shared library. The application loads that library through `RocPlugin` and provides a `RocHost` each time the program runs.
 
@@ -97,10 +97,10 @@
     Once your solution passes, you can ask a mentor for feedback on how you approached the problem. The source repository contains the exercise materials if you want to see how a particular test works or contribute a new exercise.
 
 - url: "https://github.com/roc-lang/roc/tree/main/src/glue/src"
-  kind: "tool"
+  kind: "resource"
   title: "Host glue scripts"
   summary: "The compiler’s code generators for connecting Roc platforms to native hosts."
-  tags: ["bindings", "platforms", "compiler", "code-generation", "ffi"]
+  tags: ["bindings", "platforms", "compiler", "code-generation", "ffi", "tools"]
   docs: "https://github.com/roc-lang/roc/blob/main/src/glue/README.md"
   description: |-
     A platform’s host is the part that talks to the operating system. Both sides need to agree on how to pass arguments and return values when they call each other. The generated code that connects them is called glue.
@@ -190,20 +190,20 @@
     The gallery links each chart to its source. For a monitoring dashboard, open the latency chart to see how to leave a gap for missing readings and shade the duration of an incident. Other examples include scatter plots and Sankey diagrams, which show how quantities flow between groups.
 
 - url: "https://github.com/hasnep/pre-commit-roc"
-  kind: "tool"
+  kind: "resource"
   title: "pre-commit-roc"
   summary: "Git hooks that format, check and test Roc code before a commit."
-  tags: ["git", "automation", "formatting", "testing", "pre-commit"]
+  tags: ["git", "automation", "formatting", "testing", "pre-commit", "tools"]
   description: |-
     A Git hook is a command that runs at a particular step in your Git workflow. With these hooks installed, the pre-commit tool runs Roc commands when you try to commit. If a hook fails or the formatter changes a file, you can review the changes before trying again.
 
     After installing pre-commit in your repository, choose the `fmt`, `check` or `test` hooks in `.pre-commit-config.yaml`. Each accepts its own `args`, so you can point tests at the application’s entry file and still format individual files.
 
 - url: "https://github.com/roc-lang/release-package"
-  kind: "tool"
+  kind: "resource"
   title: "release-package"
   summary: "GitHub Actions for publishing Roc package and platform releases."
-  tags: ["ci", "publishing", "github-actions", "automation", "testing", "versions"]
+  tags: ["ci", "publishing", "github-actions", "automation", "testing", "versions", "tools"]
   description: |-
     When you release a Roc package, you publish an archive called a bundle. Other applications use its URL to import the package. These GitHub Actions help you prepare the bundle for testing and publish it alongside release notes. You choose which steps to add to your repository’s workflow.
 
@@ -357,10 +357,10 @@
     ```
 
 - url: "https://github.com/lukewilliamboswell/roc-blueprint"
-  kind: "tool"
+  kind: "resource"
   title: "roc-blueprint"
   summary: "A shared Roc configuration for development environments, builds and CI tasks."
-  tags: ["build", "automation", "ci", "development", "nix", "tasks", "cli"]
+  tags: ["build", "automation", "ci", "development", "nix", "tasks", "cli", "tools"]
   docs: "https://lukewilliamboswell.github.io/roc-blueprint/"
   description: |-
     Blueprint lets you describe a project’s tools and the commands that use them in a typed file called `Blueprint.roc`. A contributor can open a shell with those tools available, and a continuous integration job can run a test task in the same environment.
@@ -390,10 +390,10 @@
     For example, a handler could look up an article in a D1 SQL database, fetch a photo from R2 object storage and cache the response. Several requests can run concurrently in the same Worker instance. Start with `examples/hello` to see a request handler and the files needed to run it.
 
 - url: "https://github.com/Karakatiza666/roc-cloudflare-workers-cli"
-  kind: "tool"
+  kind: "resource"
   title: "roc-cloudflare-workers-cli"
   summary: "A companion tool for creating and deploying Roc apps on Cloudflare Workers."
-  tags: ["cloudflare", "cli", "deployment", "automation", "serverless", "web"]
+  tags: ["cloudflare", "cli", "deployment", "automation", "serverless", "web", "tools"]
   docs: "https://github.com/Karakatiza666/roc-cloudflare-workers-cli/blob/main/docs/deploy.md"
   description: |-
     `roc-cfw` prepares projects that use the Roc platform for Cloudflare Workers. It reads the platform URL in your app header to find the right JavaScript files. The `roc-cfw init` command adds a starter program and configuration for Wrangler, Cloudflare’s deployment tool.
@@ -548,10 +548,10 @@
     The package also handles durations. When adding a duration to a clock reading, `Time.add_duration_with_day_offset` reports how many days you crossed. That matters when a shift starts in the evening and ends after midnight.
 
 - url: "https://github.com/grayrest/roc-just"
-  kind: "tool"
+  kind: "resource"
   title: "roc-just"
   summary: "A Roc port of the just task runner for projects that use a justfile."
-  tags: ["cli", "automation", "build", "just", "development"]
+  tags: ["cli", "automation", "build", "just", "development", "tools"]
   description: |-
     A justfile gives names to commands you run often in a project. For example, a team can write a recipe called `test` that sets up the environment and runs its test suite. Contributors can then run that recipe without remembering the individual commands.
 
@@ -647,10 +647,10 @@
     The rest of the program can then take a `NonZero(U64)` argument. Each function gets the underlying number with `get` and can use it without repeating the zero check. For a literal divisor, Roc can evaluate the constructor during compilation.
 
 - url: "https://github.com/Pixelsprout/roc-odin-glue"
-  kind: "tool"
+  kind: "resource"
   title: "roc-odin-glue"
   summary: "Generate Odin bindings for the data and functions a Roc platform shares with its host."
-  tags: ["bindings", "odin", "platforms", "code-generation", "ffi"]
+  tags: ["bindings", "odin", "platforms", "code-generation", "ffi", "tools"]
   examples: "https://github.com/Pixelsprout/roc-odin-glue/tree/main/example"
   description: |-
     The host is the native part of a Roc platform that talks to the operating system. If you write it in Odin, both sides need to agree on how records and lists sit in memory and how to call each other's functions.
@@ -669,10 +669,10 @@
     Parse the specification once, then pass each request's method, path, content type and body to the validator. It handles JSON and URL-encoded forms. The specification itself must be JSON, so convert it first if you keep it in YAML.
 
 - url: "https://github.com/roc-lang/roc-overlay"
-  kind: "tool"
+  kind: "resource"
   title: "roc-overlay"
   summary: "Official stable and nightly Roc binaries packaged for Nix."
-  tags: ["nix", "compiler", "development", "automation", "build"]
+  tags: ["nix", "compiler", "development", "automation", "build", "tools"]
   description: |-
     This Nix flake lets you try Roc in a temporary shell or include it in a project's shared development environment. A flake is a Nix project that declares its inputs and the packages it makes available. This one uses the prebuilt binaries from the Roc project.
 
@@ -742,10 +742,10 @@
     Refresh the file after changing the schema. At runtime, your platform supplies a TCP connection and a source of randomness. The client sends queries and returns rows as Roc records.
 
 - url: "https://github.com/lukewilliamboswell/roc-platform-template-go"
-  kind: "template"
+  kind: "resource"
   title: "roc-platform-template-go"
   summary: "A starting point for command-line platforms with a Go host."
-  tags: ["platforms", "go", "cli", "bindings", "terminal", "build"]
+  tags: ["platforms", "go", "cli", "bindings", "terminal", "build", "templates"]
   examples: "https://github.com/lukewilliamboswell/roc-platform-template-go/tree/main/examples"
   description: |-
     A Roc platform defines which operations an application can ask the system to perform. In this template, Go implements the native side of those operations. It passes command-line arguments to the app, handles UTF-8 text on the standard streams and sets the exit code.
@@ -753,10 +753,10 @@
     To see what a Roc app gets, run the release examples with their prebuilt host. To add your own operations, work in the repository checkout. The contributor guide explains how to regenerate the C header that keeps Go and Roc in agreement about their shared types.
 
 - url: "https://github.com/lukewilliamboswell/roc-platform-template-rust"
-  kind: "template"
+  kind: "resource"
   title: "roc-platform-template-rust"
   summary: "A command-line platform template for connecting Roc apps to a Rust host."
-  tags: ["platforms", "rust", "cli", "bindings", "terminal", "build"]
+  tags: ["platforms", "rust", "cli", "bindings", "terminal", "build", "templates"]
   docs: "https://lukewilliamboswell.github.io/roc-platform-template-rust/manual/"
   examples: "https://github.com/lukewilliamboswell/roc-platform-template-rust/tree/main/examples"
   description: |-
@@ -765,10 +765,10 @@
     Read `cli_args` to see how arguments reach `main!`, then compare `echo` and `echo_multiline` for input handling. The manual covers running the released examples and rebuilding the platform after you change the host.
 
 - url: "https://github.com/lukewilliamboswell/roc-platform-template-zig"
-  kind: "template"
+  kind: "resource"
   title: "roc-platform-template-zig"
   summary: "A template for building and distributing Roc platforms with Zig."
-  tags: ["platforms", "zig", "bindings", "build", "publishing", "cross-compilation"]
+  tags: ["platforms", "zig", "bindings", "build", "publishing", "cross-compilation", "templates"]
   docs: "https://lukewilliamboswell.github.io/roc-platform-template-zig/"
   examples: "https://github.com/lukewilliamboswell/roc-platform-template-zig/tree/main/examples"
   description: |-
@@ -857,10 +857,10 @@
     ```
 
 - url: "https://github.com/Karakatiza666/roc-reify-nightlies"
-  kind: "tool"
+  kind: "resource"
   title: "roc-reify-nightlies"
   summary: "Experimental compiler builds that let Roc programs inspect pure functions as data."
-  tags: ["compiler", "reflection", "metaprogramming", "code-generation", "language"]
+  tags: ["compiler", "reflection", "metaprogramming", "code-generation", "language", "tools"]
   source: "https://github.com/Karakatiza666/roc/tree/reify"
   description: |-
     Suppose you want to write a filter in Roc and run it in a database. The reify fork can turn a pure function into a description of its operations. A translator you write in Roc can read that description at compile time and produce SQL. You can still call and test the original function.
@@ -956,10 +956,10 @@
     For behavior that depends on earlier events, describe a state machine and explore sequences of actions. You can also measure how long a function takes as the input grows. `Star.suite` saves results and failing inputs in a SQLite report.
 
 - url: "https://www.npmjs.com/package/roc-syntax-mcp"
-  kind: "tool"
+  kind: "resource"
   title: "roc-syntax-mcp"
   summary: "AI coding assistants can search Roc functions by type and look up language rules."
-  tags: ["mcp", "search", "ai", "reference", "formatting", "types"]
+  tags: ["mcp", "search", "ai", "reference", "formatting", "types", "tools"]
   source: "https://github.com/Karakatiza666/roc-syntax-mcp"
   description: |-
     If you know what a function should take and return but can’t remember its name, your coding assistant can search by type. This server uses the Model Context Protocol (MCP), a way for tools to make information and operations available to an assistant.
@@ -1054,10 +1054,10 @@
     The default mode replays recorded responses locally. A missing interaction fails the test, so a CI run won’t unexpectedly contact the service. You can name extra fields to redact. Review the recording before sharing it with your team.
 
 - url: "https://github.com/roc-lang/roc-vscode"
-  kind: "tool"
+  kind: "resource"
   title: "roc-vscode"
   summary: "The Roc extension for Visual Studio Code adds type information and runs tests in the editor."
-  tags: ["editors", "vscode", "lsp", "syntax-highlighting", "formatting", "testing"]
+  tags: ["editors", "vscode", "lsp", "syntax-highlighting", "formatting", "testing", "tools"]
   description: |-
     As you edit, the extension shows errors and completions using the language server built into the Roc compiler. Hover over a name to see its inferred type. A code action can add that type to your file as an annotation. You can also jump to a definition or run the current file’s tests from the title bar.
 
@@ -1140,10 +1140,10 @@
     For an interactive session, the emulator reads the cartridge image to choose the hardware model. You can also run a test cartridge image (ROM) without a window for a fixed number of frames and capture the final image and serial output.
 
 - url: "https://ageron.github.io/roclet/"
-  kind: "tool"
+  kind: "resource"
   title: "Roclet"
   summary: "A browser notebook where changes to Roc code update the results that depend on it."
-  tags: ["web", "notebooks", "reactive", "learning", "charts", "markdown", "wasm"]
+  tags: ["web", "notebooks", "reactive", "learning", "charts", "markdown", "wasm", "tools"]
   source: "https://github.com/ageron/roclet"
   examples: "https://ageron.github.io/roclet/web/edit.html?example=csv-attachments"
   description: |-
@@ -1162,10 +1162,10 @@
     In Roc, you can keep the clauses and try different assumptions across runs. If a single problem has no solution, the command-line tool can write a proof in DRAT format for another tool to verify.
 
 - url: "https://github.com/roc-lang/setup-roc"
-  kind: "tool"
+  kind: "resource"
   title: "setup-roc"
   summary: "A GitHub Action that installs Roc and caches builds and test results."
-  tags: ["ci", "compiler", "github-actions", "automation", "build", "testing"]
+  tags: ["ci", "compiler", "github-actions", "automation", "build", "testing", "tools"]
   description: |-
     When a pull request starts a workflow, this action makes the Roc compiler available on the runner. It works on Linux, macOS and Windows. Pin a release or a specific nightly to keep a team on the same compiler, or follow the latest nightly to try upcoming changes.
 
@@ -1195,10 +1195,10 @@
     The counter example shows the full cycle for a single button press. The editor demo adds a file explorer and tabs. The built-in widgets are experimental, so expect to write some controls yourself.
 
 - url: "https://github.com/faldor20/tree-sitter-roc"
-  kind: "tool"
+  kind: "resource"
   title: "tree-sitter-roc"
   summary: "A Tree-sitter grammar for parsing and highlighting Roc code in Helix and Neovim."
-  tags: ["editors", "parsing", "tree-sitter", "syntax-highlighting", "helix", "neovim"]
+  tags: ["editors", "parsing", "tree-sitter", "syntax-highlighting", "helix", "neovim", "tools"]
   description: |-
     Tree-sitter builds a tree of the code in a file and updates it as you type. The grammar describes how Roc syntax fits together. Editor queries then pick out parts of that tree, such as strings and comments, for highlighting.
 
@@ -1229,10 +1229,10 @@
     The same declarations drive the `--help` output and the messages people see when they pass invalid arguments. The deployment example shows both a successful parse and a usage error.
 
 - url: "https://github.com/h2000/zed-roc"
-  kind: "tool"
+  kind: "resource"
   title: "zed-roc"
   summary: "Roc language support in Zed, including syntax highlighting and completions."
-  tags: ["editors", "zed", "lsp", "tree-sitter", "syntax-highlighting"]
+  tags: ["editors", "zed", "lsp", "tree-sitter", "syntax-highlighting", "tools"]
   description: |-
     The extension connects two tools to the Zed editor. Tree-sitter recognizes Roc syntax so the editor can color your code. The language server built into the Roc compiler supplies completions, marks errors and shows type information when you hover over a name.
 

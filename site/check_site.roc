@@ -84,6 +84,9 @@ check_scope! = |scope, counts| {
 		$rows = $rows.concat(block?)
 	}
 	rows = $rows
+	if rows != rows.keep_if(Catalog.is_official).concat(rows.drop_if(Catalog.is_official)) {
+		return Err(WrongPublisherOrder(path))
+	}
 	if manifest.counts != counts or counts.get(Catalog.category(scope).slug) != Ok(rows.len()) or rows.take_first(Catalog.page_size) != manifest.projects {
 		return Err(WrongManifest(path))
 	}
@@ -152,6 +155,9 @@ check_markdown! = |projects, seen| {
 
 main! : List(OsStr) => Try({}, _)
 main! = |_args| {
+	if read!("license.txt")? != Path.read_utf8!("../LICENSE")? {
+		return Err(WrongLicense)
+	}
 	index_styles = check_html!("index.html", Set.empty())?
 	styles = check_html!("p/contribute.html", index_styles)?
 	parsed : Try(Catalog.Manifest, [InvalidJson(Str)])

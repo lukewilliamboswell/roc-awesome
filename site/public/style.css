@@ -60,8 +60,9 @@ nav {white-space:nowrap; gap:26px; font-size:15px; font-weight:550}
 .theme::before,.search::before {content:""; background:currentColor; width:20px; height:20px; flex:none; mask:var(--icon) center/contain no-repeat}
 .theme {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
 [data-theme="dark"] .theme {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Cpath d='M12 0v3m0 18v3M0 12h3m18 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'/%3E%3C/svg%3E")}
-footer {padding:20px 0 40px; border-top:1px solid var(--rule); font:14px var(--mono)}
-footer a {color:var(--muted)}
+footer {display:flex; flex-wrap:wrap; gap:12px 22px; padding:20px 0 40px; border-top:1px solid var(--rule-strong); color:var(--muted); font-size:14px}
+footer span {margin-right:auto}
+footer a {white-space:nowrap}
 
 /* Keep search mounted while Signals fetches results. */
 .directory {
@@ -120,7 +121,9 @@ aside h2 {font-size:23px; margin:9px 0 15px}
 }
 .card:has([aria-expanded=true]),.card:hover {border-color:var(--rule-strong)}
 .identity .url {display:block; margin-top:7px}
-.card-head {display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 12px}
+.card-head {display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 12px}
+.card-head .kind {margin-left:auto}
+.official {font-size:13px; line-height:1.5; font-weight:600; color:var(--link); background:var(--tint); padding:1px 7px; white-space:nowrap}
 .card h3 {font-size:23px; letter-spacing:-.018em}
 .card h3 button {text-align:left; overflow-wrap:anywhere}
 .card h3 button[aria-expanded=false]::after {content:"";position:absolute;inset:0}
@@ -157,7 +160,7 @@ aside h2 {font-size:23px; margin:9px 0 15px}
 
 .detail {max-width:730px; margin:48px auto 100px}
 .detail h1 {margin:10px 0; font-size:clamp(2.1rem,4vw,3rem); overflow-wrap:anywhere}
-.metadata {gap:15px; align-items:baseline}
+.metadata {gap:8px 15px; align-items:baseline; flex-wrap:wrap}
 .metadata .kind {font-size:18px; color:var(--accent)}
 .metadata .tags {border-left:1px solid var(--rule-strong); padding-left:15px; font-size:15px}
 .detail .url {color:var(--link); font-size:15px; text-decoration:underline; text-decoration-color:var(--rule-strong)}
@@ -184,9 +187,9 @@ pre {overflow:auto; margin:0; padding:16px 20px}
   .card {padding:16px}
 }
 @media(max-width:830px) {
+  footer span {flex-basis:100%}
   .directory {display:block; margin:22px 0 40px}
   nav {gap:17px}
-  nav a[href*="roc-lang.org"] {display:none}
   .show-filters {display:block; padding:12px 0; font-weight:550; font-size:15px}
   .show-filters::after {content:"▾"; margin-left:7px}
   .show-filters[aria-expanded="true"]::after {content:"▴"}
@@ -200,8 +203,7 @@ pre {overflow:auto; margin:0; padding:16px 20px}
 @media(max-width:680px) {
   header {padding:18px 0 14px}
   .brand {font-size:clamp(22px,6vw,26px)}
-  nav {font-size:14px; gap:6px}
-  nav a[href*="github.com"] {display:none}
+  nav {font-size:14px; gap:12px}
   .search {height:45px; padding:0 11px; gap:9px}
   .search input {font-size:16px}
   kbd {display:none}
@@ -217,5 +219,5 @@ pre {overflow:auto; margin:0; padding:16px 20px}
 @media(max-width:375px) {
   .brand {font-size:20px}
   .types {grid-template-columns:1fr}
-  nav {gap:4px; font-size:13px}
+  nav {gap:8px; font-size:13px}
 }
