@@ -11,11 +11,7 @@ Directory :: [].{
 	)
 }
 
-Presentation : [Grid, Compact]
-
-Location : { query : Catalog.Query, presentation : Presentation }
-
-Model : { query : Catalog.Query, retry : U64, presentation : Presentation, filters_open : Bool, topics_open : Bool, expanded : Set(Str) }
+Model : { query : Catalog.Query, retry : U64, filters_open : Bool, topics_open : Bool, expanded : Set(Str) }
 
 Status : [
 	Loading,
@@ -48,13 +44,9 @@ Screen : { status : Status, page : DirectoryPage }
 initial : Str -> Model
 initial = |uri| {
 	var $query = Catalog.start
-	var $presentation = Grid
 	pairs = Url.parse(uri).map_ok(|url| url.query_pairs()) ?? []
 	for (name, value) in pairs {
 		match name {
-			"view" if value == "list" => {
-				$presentation = Compact
-			}
 			"kind" => {
 				scope = Catalog.parse_scope(value) ?? All
 				$query = { ..$query, scope }
@@ -76,11 +68,11 @@ initial = |uri| {
 			_ => {}
 		}
 	}
-	{ query: $query, retry: 0, presentation: $presentation, filters_open: False, topics_open: False, expanded: Set.empty() }
+	{ query: $query, retry: 0, filters_open: False, topics_open: False, expanded: Set.empty() }
 }
 
-location : Location -> Str
-location = |{ query, presentation }| {
+location : Catalog.Query -> Str
+location = |query| {
 	base : Url
 	base = "/"
 	var $url = base
@@ -99,13 +91,10 @@ location = |{ query, presentation }| {
 	if query.page != 1 {
 		$url = $url.append_query_param("page", query.page.to_str())
 	}
-	if presentation == Compact {
-		$url = $url.append_query_param("view", "list")
-	}
 	$url.to_str().drop_prefix("/")
 }
 
-navigate : Location -> List(Engine.Ask({}, [Refused]))
+navigate : Catalog.Query -> List(Engine.Ask({}, [Refused]))
 navigate = |current| {
 	suffix = location(current)
 	[Engine.command(Engine.replace(if (suffix.is_empty()) "./" else suffix))]
@@ -149,11 +138,7 @@ view = |model| {
 					},
 				),
 			),
-			Engine.watch_changes(
-				model.signal().map(|state| { query: state.query, presentation: state.presentation }),
-				navigate,
-				Engine.ignore({}),
-			),
+			Engine.watch_changes(query, navigate, Engine.ignore({})),
 			Html.div(
 				"search",
 				[
@@ -405,22 +390,6 @@ assemble = |{ manifest, matches, files }| {
 	{ status: Ready, page: { projects: $visible, total: selection.total } }
 }
 
-view_button : State(ctx, Model), Presentation -> Elem(ctx)
-view_button = |model, presentation| {
-	label = match presentation {
-		Grid => "Cards"
-		Compact => "List"
-	}
-	Engine.element(
-		"button",
-		[
-			Html.flag("aria-pressed", model.signal().map(|state| state.presentation == presentation)),
-			Engine.on_click(model.update(|state| { ..state, presentation, topics_open: False })),
-		],
-		[Engine.text(label)],
-	)
-}
-
 topic_buttons : State(ctx, Model), Signal(ctx, List(Str)) -> Elem(ctx)
 topic_buttons = |model, items| Html.div(
 	"topics",
@@ -650,10 +619,6 @@ directory = |model, { index, screen }| {
 								|| Engine.text(""),
 							),
 							topic_toggle(model),
-							Html.div(
-								"presentation",
-								[view_button(model, Grid), view_button(model, Compact)],
-							),
 						],
 					),
 					Engine.when(
@@ -736,18 +701,8 @@ listings = |model, screen| {
 						),
 					],
 				),
-				|| Engine.element(
-					"div",
-					[
-						Engine.class_s(
-							model.signal().map(
-								|state| match state.presentation {
-									Grid => "grid"
-									Compact => "compact"
-								},
-							),
-						),
-					],
+				|| Html.div(
+					"cards",
 					[
 						Engine.each(
 							filtered.map(|page| Engine.Rows.by_position(page.projects)),
@@ -941,12 +896,8 @@ expect {
 		topic: Tagged("cli"),
 		page: 2,
 	}
-	restored = initial("/roc-awesome/${location({ query, presentation: Grid })}")
-	restored.query == query and restored.presentation == Grid
+	initial("/roc-awesome/${location(query)}").query == query
 }
-
-## Cards are the default and compact lists can still be shared.
-expect initial("/?view=list").presentation == Compact and location({ query: Catalog.start, presentation: Grid }) == ""
 
 ## Loading preserves the previous page, but errors and empty results replace it.
 expect {

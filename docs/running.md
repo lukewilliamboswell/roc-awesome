@@ -19,8 +19,8 @@ to return home. Back restores your previous search.
 Click a card’s title or preview to read the full description and examples
 in place. **Show less** collapses it. Use **Project page** for a shareable
 link to one entry. The address under the title goes to the publisher.
-Switch to **List** for a denser view. The browser URL preserves search,
-filters, page and view. Expanded cards are local to the current session.
+The browser URL preserves the search, filters and page. Expanded cards
+are local to the current session.
 
 Signals prints the address it picked if the port is busy. It watches the
 app and reloads the browser on changes. After editing the YAML or entry
@@ -122,9 +122,9 @@ roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc ch
 For a browser smoke test, open the directory with the network panel visible.
 Verify a single `data/all.json` request for catalogue data on startup.
 Choose Packages and type `parser`. Further typing should reuse the search
-text, fetching new card blocks only when needed. Switch to **List** and back
-to **Cards** and check that this makes no new catalogue request. Reload
-the filtered URL. Expand roc-parser, check for one new detail request
+text, fetching new card blocks only when needed. Check that each card
+fills the results column on desktop and mobile. Reload the filtered URL.
+Expand roc-parser, check for one new detail request
 and copy its example. The copied text should
 contain only Roc source. Try a query with no matches and clear the filters.
 
