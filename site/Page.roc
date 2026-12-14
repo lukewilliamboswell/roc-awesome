@@ -1,0 +1,193 @@
+import cli.Url
+import parser.Markdown
+import parser.RocSyntax
+import Catalog
+
+## The only producer of HTML for static pages. Keep raw strings behind this
+## boundary so the publisher cannot pass unescaped fragments to a template.
+Page :: Str.{
+	Links : {
+		project : Url,
+		docs : Try(Url, [Missing]),
+		examples : Try(Url, [Missing]),
+		source : Try(Url, [Missing]),
+	}
+
+	project : Catalog.Project, { links : Links, description : Str } -> Page
+	project = |listing, { links, description }| {
+		title = escape(listing.title)
+		url = escape(links.project.to_str())
+		kind = Catalog.category(Only(listing.kind)).slug
+		tags = Str.join_with(
+			listing.tags.map(|tag| "<span>${escape(tag)}</span>"),
+			"",
+		)
+		destinations = Str.join_with(
+			[
+				link("Visit project", Ok(links.project)),
+				link("Documentation", links.docs),
+				link("Examples", links.examples),
+				link("Source", links.source),
+			],
+			"",
+		)
+		content =
+			\\<div class="kind ${kind}">${kind}</div>
+			\\<h1>${title}</h1>
+			\\<a class="url" href="${url}">${url}</a>
+			\\<p class="intro">${escape(listing.summary)}</p>
+			\\<div class="tags">${tags}</div>
+			\\<div class="links">${destinations}</div>
+			\\${render(description)}
+		document({ title, content })
+	}
+
+	contribute : Str -> Page
+	contribute = |guide| {
+		intro = guide.split_first("## Writing and updating entries").map_ok(|parts| parts.before) ?? guide
+		body = render(intro).replace_first("<h2>", "<h1>").replace_first("</h2>", "</h1>")
+		repository = link("Open the repository", Ok("https://github.com/lukewilliamboswell/roc-awesome"))
+		document({
+			title: "Contribute",
+			content: "${body}<div class=\"links\">${repository}</div>",
+		})
+	}
+
+	to_str : Page -> Str
+	to_str = |Page.(html)| html
+}
+
+document : { title : Str, content : Str } -> Page
+document = |{ title, content }| {
+	html =
+		\\<!doctype html>
+		\\<html lang="en">
+		\\<head>
+		\\<meta charset="utf-8">
+		\\<meta name="viewport" content="width=device-width, initial-scale=1">
+		\\<title>${title} · Roc Awesome</title>
+		\\<link rel="stylesheet" href="../style.css">
+		\\<link rel="icon" href="../mark.svg">
+		\\<script defer src="../ui.js"></script>
+		\\</head>
+		\\<body>
+		\\<header><nav>
+		\\<a class="brand" href="../">Roc Awesome</a>
+		\\<a href="../">← Directory</a>
+		\\<button class="theme" aria-label="Toggle color theme"></button>
+		\\</nav></header>
+		\\<main class="detail">${content}</main>
+		\\</body></html>
+	Page.(html)
+}
+
+escape : Str -> Str
+escape = |text| text
+	.replace_each("&", "&amp;")
+	.replace_each("<", "&lt;")
+	.replace_each(">", "&gt;")
+	.replace_each("\"", "&quot;")
+
+link : Str, Try(Url, [Missing]) -> Str
+link = |label, destination| match destination {
+	Ok(url) => "<a class=\"out\" href=\"${escape(url.to_str())}\">${escape(label)} ↗</a>"
+	Err(Missing) => ""
+}
+
+highlight : Str -> Str
+highlight = |source| {
+	lexed = RocSyntax.tokenize_str(source)
+	if lexed.status == Limited {
+		return escape(source)
+	}
+	var $parts = []
+	for token in lexed.tokens {
+		bytes = lexed.source.sublist({ start: token.start, len: token.end - token.start })
+		text = match Str.from_utf8(bytes) {
+			Ok(value) => escape(value)
+			Err(_) => {
+				return escape(source)
+			}
+		}
+		styled = |name| "<span class=\"${name}\">${text}</span>"
+		part = match RocSyntax.highlight_category(token.kind) {
+			CommentText => styled("comment")
+			TypeName => styled("type")
+			ReservedWord => styled("keyword")
+			StringText => styled("string")
+			NumericLiteral => styled("number")
+			Symbol => styled("symbol")
+			Trivia | InvalidText | Name => text
+		}
+		$parts = $parts.append(part)
+	}
+	Str.join_with($parts, "")
+}
+
+inline_html : List(Markdown.Inline) -> Str
+inline_html = |nodes| {
+	parts = nodes.map(
+		|node| match node {
+			Text(text) => escape(text)
+			InlineCode(code) => "<code>${escape(code)}</code>"
+			Emphasis(children) => "<em>${inline_html(children)}</em>"
+			Strong(children) => "<strong>${inline_html(children)}</strong>"
+			Strikethrough(children) => "<s>${inline_html(children)}</s>"
+			Link(anchor) => inline_html(anchor.label)
+			HardBreak => "<br>"
+			Image(_) | HtmlInline(_) => ""
+		},
+	)
+	Str.join_with(parts, "")
+}
+
+render : Str -> Str
+render = |description| {
+	blocks = Markdown.parse_str(description, {}).map(
+		|block| match block {
+			Paragraph(nodes) => "<p>${inline_html(nodes)}</p>"
+			Heading(heading) => "<h2>${inline_html(heading.content)}</h2>"
+			Code(code) => {
+				snippet = match code.info.trim() {
+					"roc" => { label: "Roc", body: highlight(code.pre) }
+					"yaml" => { label: "YAML", body: escape(code.pre) }
+					_ => { label: "Code", body: escape(code.pre) }
+				}
+				\\<div class="snippet">
+				\\<div>${snippet.label}<button type="button">Copy code</button></div>
+				\\<pre><code>${snippet.body}</code></pre></div>
+			}
+			_ => ""
+		},
+	)
+	Str.join_with(blocks, "\n")
+}
+
+## Highlighting preserves whitespace, UTF-8 text and HTML punctuation.
+expect {
+	actual = highlight("import pf.Html\n# <Roc> & café")
+	expected =
+		\\<span class="keyword">import</span> pf<span class="symbol">.</span><span class="type">Html</span>
+		\\<span class="comment"># &lt;Roc&gt; &amp; café</span>
+	actual == expected
+}
+
+## Inline markup and escaped text are distinct.
+expect render("This is `code` & text.") == "<p>This is <code>code</code> &amp; text.</p>"
+
+## A code fence copies only its text and escapes literal markup.
+expect {
+	actual = render("```txt\n<tag>\n```")
+	expected =
+		\\<div class="snippet">
+		\\<div>Code<button type="button">Copy code</button></div>
+		\\<pre><code>&lt;tag&gt;
+		\\</code></pre></div>
+	actual == expected
+}
+
+## Markdown cannot inject inline tags, embeds or raw HTML blocks.
+expect render("<b>inline</b> ![figure](image.png)\n\n<section>ignored</section>") == "<p>inline </p>\n"
+
+## HTML attribute values and link text are escaped independently.
+expect link("A & B", Ok("https://example.org/a?b=1&c=2")) == "<a class=\"out\" href=\"https://example.org/a?b=1&amp;c=2\">A &amp; B ↗</a>"

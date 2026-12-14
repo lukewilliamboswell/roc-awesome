@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roc Awesome · Ecosystem directory</title>
+  <meta name="description" content="Discover community packages, platforms, tools and projects for the Roc programming language.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="./">Roc Awesome</a>
+      <a class="contribute" href="./p/contribute.html">Contribute <span>↗</span></a>
+      <a class="github" aria-label="GitHub repository" href="https://github.com/lukewilliamboswell/roc-awesome">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.24.8-.55v-2.2c-3.24.7-3.93-1.37-3.93-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.98.1-.75.4-1.27.74-1.56-2.59-.3-5.3-1.29-5.3-5.75 0-1.27.45-2.3 1.19-3.11-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.19 1.19a11.25 11.25 0 0 1 5.82 0c2.21-1.5 3.19-1.19 3.19-1.19.63 1.59.23 2.77.11 3.07.74.81 1.19 1.84 1.19 3.11 0 4.47-2.72 5.45-5.31 5.74.42.36.79 1.07.79 2.17v3.19c0 .31.21.66.8.55A11.6 11.6 0 0 0 12 .7Z"/></svg>
+      </a>
+      <button class="theme" aria-label="Toggle color theme"></button>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <h1>Explore the <em>Roc</em> ecosystem</h1>
+      <p>Discover packages, platforms, and tools built by the Roc community.</p>
+    </div>
+    <div id="app" data-roc-picture></div>
+    <noscript>This directory requires JavaScript. <a href="https://github.com/lukewilliamboswell/roc-awesome">Browse on GitHub</a></noscript>
+  </main>
+  <script type="module">
+    import { mountRocEngineApp } from "./runtime.mjs";
+    const root = document.getElementById("app");
+    await mountRocEngineApp({
+      wasmUrl: "app.wasm", root,
+      onFault: (fault) => console.error(`${fault.class}: ${fault.message}`),
+    }).catch(() => { root.textContent = "The directory could not load. Please reload the page."; });
+  </script>
+</body>
+</html>

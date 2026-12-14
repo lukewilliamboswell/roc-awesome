@@ -1,0 +1,220 @@
+## Shared contract between the static publisher and the Signals app.
+Catalog :: [].{
+	Kind : [
+		Package,
+		Platform,
+		Tool,
+		Template,
+		Showcase,
+		Resource,
+	]
+	Scope : [All, Only(Kind)]
+	Topic : [AnyTopic, Tagged(Str)]
+	Project : {
+		title : Str,
+		url : Str,
+		kind : Kind,
+		summary : Str,
+		tags : List(Str),
+		path : Str,
+	}
+	Manifest : {
+		counts : Dict(Str, U64),
+		topics : List(Str),
+		projects : List(Project),
+		keys : List(Str),
+		cards : List(Str),
+	}
+	Query : {
+		scope : Scope,
+		term : Str,
+		topic : Topic,
+		page : U64,
+	}
+	Selection : { rows : List(U64), total : U64 }
+
+	scopes : List(Scope)
+	scopes = [
+		All,
+		Only(Package),
+		Only(Platform),
+		Only(Tool),
+		Only(Template),
+		Only(Showcase),
+		Only(Resource),
+	]
+
+	category : Scope -> { slug : Str, label : Str }
+	category = |scope| match scope {
+		All => { slug: "all", label: "All projects" }
+		Only(Package) => { slug: "package", label: "Packages" }
+		Only(Platform) => { slug: "platform", label: "Platforms" }
+		Only(Tool) => { slug: "tool", label: "Tools" }
+		Only(Template) => { slug: "template", label: "Templates" }
+		Only(Showcase) => { slug: "showcase", label: "Showcases" }
+		Only(Resource) => { slug: "resource", label: "Resources" }
+	}
+
+	parse_scope : Str -> Try(Scope, [UnknownScope(Str)])
+	parse_scope = |slug| scopes.find_first(|scope| category(scope).slug == slug).map_err(|_| UnknownScope(slug))
+
+	manifest_path : Scope -> Str
+	manifest_path = |scope| "data/${category(scope).slug}.json"
+
+	object_root = "data/objects"
+	object_path : Str -> Str
+	object_path = |digest| "${object_root}/${digest}.txt"
+
+	page_size = 12.U64
+	block_size = page_size * 8
+	key_size = block_size * 4
+
+	start : Query
+	start = {
+		scope: All,
+		term: "",
+		topic: AnyTopic,
+		page: 1,
+	}
+
+	is_searching : Query -> Bool
+	is_searching = |query| !query.term.trim().is_empty() or query.topic != AnyTopic
+
+	## One project per line. Tabs delimit exact tags, spaces separate other fields.
+	search_line : Project -> Str
+	search_line = |project| {
+		fields = Str.join_with(
+			[
+				project.title,
+				project.url,
+				project.summary,
+			],
+			" ",
+		).replace_each("\n", " ").replace_each("\t", " ")
+		Str.join_with([fields].concat(project.tags).append(""), "\t").with_ascii_lowercased()
+	}
+
+	## Scan the matching text in manifest order, retaining just the requested page.
+	select : Query, { total : U64, chunks : List(Str) } -> Selection
+	select = |query, { total, chunks }| {
+		offset = (query.page - 1) * page_size
+		if !is_searching(query) {
+			rows = List.from_iter((offset..<offset + page_size).iter()).keep_if(|index| index < total)
+			return { rows, total }
+		}
+		words = query.term.trim().with_ascii_lowercased().split_on(" ").keep_if(|word| !word.is_empty())
+		topic = match query.topic {
+			AnyTopic => AnyTopic
+			Tagged(tag) => Tagged("\t${tag.with_ascii_lowercased()}\t")
+		}
+		var $seen = 0.U64
+		var $rows = []
+		var $index = 0.U64
+		for chunk in chunks {
+			for line in chunk.split_on("\n") {
+				has_topic = match topic {
+					AnyTopic => True
+					Tagged(tag) => line.contains(tag)
+				}
+				if has_topic and words.all(|word| line.contains(word)) {
+					if $seen >= offset and $rows.len() < page_size {
+						$rows = $rows.append($index)
+					}
+					$seen = $seen + 1
+				}
+				$index = $index + 1
+			}
+		}
+		{ rows: $rows, total: $seen }
+	}
+
+	## The first page is already in the manifest. Other visible rows can share a block.
+	blocks : Selection -> List(U64)
+	blocks = |selection| selection.rows.fold(
+		[],
+		|acc, index| {
+			block = index // block_size
+			if (index < page_size or acc.contains(block)) acc else acc.append(block)
+		},
+	)
+}
+
+## Category names used in links round trip through the shared vocabulary.
+expect Catalog.scopes.all(|scope| Catalog.parse_scope(Catalog.category(scope).slug) == Ok(scope))
+
+## Unrecognized scopes cannot name a file.
+expect Catalog.parse_scope("other") == Err(UnknownScope("other"))
+
+## Projects sharing a name remain independently searchable by URL and topic.
+expect {
+	first : Catalog.Project
+	first = {
+		kind: Package,
+		title: "Calendar",
+		tags: ["time"],
+		url: "https://one.example/calendar",
+		summary: "Gregorian dates",
+		path: "p/1.html",
+	}
+	second = {
+		..first,
+		url: "https://two.example/calendar",
+		path: "p/2.html",
+	}
+	index = { total: 2, chunks: [Catalog.search_line(first), Catalog.search_line(second)] }
+	by_author = {
+		..Catalog.start,
+		term: "DATES  two.example",
+		topic: Tagged("time"),
+	}
+	actual = {
+		name: Catalog.select({ ..Catalog.start, term: "calendar" }, index).rows,
+		author: Catalog.select(by_author, index).rows,
+		partial_tag: Catalog.select({ ..Catalog.start, topic: Tagged("tim") }, index).rows,
+	}
+	actual == {
+		name: [0, 1],
+		author: [1],
+		partial_tag: [],
+	}
+}
+
+## The first page requires no additional requests.
+expect Catalog.blocks({ rows: [0, 11], total: 2 }) == []
+
+## Visible rows request each distinct block once, in order.
+expect Catalog.blocks({
+	rows: [
+		0,
+		12,
+		15,
+		98,
+		201,
+	],
+	total: 5,
+}) == [
+	0,
+	1,
+	2,
+]
+
+## Browsing the last page uses the total count without reading search files.
+expect Catalog.select({ ..Catalog.start, page: 3 }, { total: 25, chunks: [] }) == { rows: [24], total: 25 }
+
+## Search pagination counts matches across file boundaries.
+expect {
+	query = {
+		..Catalog.start,
+		term: "roc",
+		page: 2,
+	}
+	chunks = [Str.join_with(List.repeat("roc", 12), "\n"), "skip\nroc"]
+	Catalog.select(query, { total: 14, chunks }) == { rows: [13], total: 13 }
+}
+
+## The writer and browser use the same names for manifests and immutable objects.
+expect {
+	manifest = Catalog.manifest_path(Only(Package))
+	object = Catalog.object_path("abc")
+	{ manifest, object } == { manifest: "data/package.json", object: "data/objects/abc.txt" }
+}

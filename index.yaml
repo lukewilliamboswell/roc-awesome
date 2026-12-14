@@ -1,0 +1,674 @@
+- url: "https://github.com/lukewilliamboswell/aoc"
+  kind: "showcase"
+  title: "Advent of Code"
+  summary: "Explore Advent of Code solutions written in Roc."
+  tags: ["learning", "puzzles"]
+  description: |-
+    Compare ways to parse puzzle input and model a problem. Pick a puzzle you have already tried and see how another solution approaches it.
+
+- url: "https://github.com/roc-lang/basic-cli"
+  kind: "platform"
+  title: "basic-cli"
+  summary: "Build command-line apps with file, terminal and network access."
+  tags: ["cli", "filesystem"]
+  description: |-
+    The platform supplies I/O. Keep the transformation in a pure function so you can exercise it separately.
+
+    ```roc
+    import pf.Stdout
+
+    greeting = |name| "Hello, ${name}!"
+
+    main! = |_args| Stdout.line!(greeting("Roc"))
+    ```
+
+    This snippet assumes the app header calls the platform `pf`. Follow the project’s instructions for the full header and release URL.
+
+- url: "https://lukewilliamboswell.github.io/basic-ssg/"
+  kind: "platform"
+  title: "basic-ssg"
+  summary: "Generate static websites with Roc."
+  tags: ["web", "static-sites"]
+  source: "https://github.com/lukewilliamboswell/basic-ssg"
+
+- url: "https://github.com/roc-lang/basic-webserver"
+  kind: "platform"
+  title: "basic-webserver"
+  summary: "Build HTTP servers with Roc request handlers."
+  tags: ["web", "servers"]
+
+- url: "https://github.com/GW-Jack/concave"
+  kind: "platform"
+  title: "concave"
+  summary: "A Convex-style Roc platform for building reactive, scale-to-zero web applications."
+  tags: ["web", "reactive"]
+
+- url: "https://github.com/lukewilliamboswell/embed-roc-in-dotnet"
+  kind: "tool"
+  title: "embed-roc-in-dotnet"
+  summary: "Example of embedding Roc in a .NET application."
+  tags: ["bindings", "dotnet"]
+
+- url: "https://exercism.org/tracks/roc"
+  kind: "resource"
+  title: "Exercism"
+  summary: "Practice Roc through programming exercises."
+  tags: ["learning", "exercises"]
+
+- url: "https://github.com/roc-lang/roc/tree/main/src/glue/src"
+  kind: "tool"
+  title: "Host glue scripts"
+  summary: "Generate host bindings using the scripts maintained alongside the compiler."
+  tags: ["bindings", "platforms"]
+
+- url: "https://github.com/roc-lang/http"
+  kind: "package"
+  title: "http"
+  summary: "HTTP client."
+  tags: ["web", "http"]
+
+- url: "https://github.com/niclas-ahden/joy"
+  kind: "platform"
+  title: "Joy"
+  summary: "Full-stack web framework for building isomorphic web apps in Roc."
+  tags: ["web", "full-stack"]
+
+- url: "https://github.com/niclas-ahden/joy-html"
+  kind: "package"
+  title: "joy-html"
+  summary: "HTML for Joy apps."
+  tags: ["web", "html"]
+
+- url: "https://github.com/thebrandonlucas/kai"
+  kind: "showcase"
+  title: "kai"
+  summary: "A friendly CLI frontend for Nix and reproducible systems."
+  tags: ["cli", "nix"]
+
+- url: "https://github.com/roc-lang/roc/tree/main/docs/langref"
+  kind: "resource"
+  title: "Language reference"
+  summary: "Look up Roc syntax, types, modules and built-in functions."
+  tags: ["reference", "language"]
+
+- url: "https://github.com/roc-lang/path"
+  kind: "package"
+  title: "path"
+  summary: "OS filesystem path manipulation."
+  tags: ["filesystem", "paths"]
+
+- url: "https://github.com/lukewilliamboswell/plume"
+  kind: "package"
+  title: "Plume"
+  summary: "Interactive charts (bar, line, scatter, pie, Sankey) built from typed traces and layouts, rendered with Plotly.js."
+  tags: ["charts", "visualization"]
+
+- url: "https://github.com/hasnep/pre-commit-roc"
+  kind: "tool"
+  title: "pre-commit-roc"
+  summary: "Pre-commit hooks for the Roc language."
+  tags: ["git", "automation"]
+
+- url: "https://github.com/roc-lang/release-package"
+  kind: "tool"
+  title: "release-package"
+  summary: "A workflow for building, testing, and publishing Roc packages."
+  tags: ["ci", "publishing"]
+
+- url: "https://codeberg.org/removewingman/restricted-roc"
+  kind: "platform"
+  title: "restricted-roc"
+  summary: "CLI apps that can sandbox themselves, restricting syscall and filesystem access."
+  tags: ["cli", "sandbox"]
+
+- url: "https://roc.lynrummy.com/"
+  kind: "showcase"
+  title: "Steve Howell’s Roc projects"
+  summary: "Explore Steve Howell’s browser games, interactive tutorials and chat server."
+  tags: ["web", "learning"]
+
+- url: "https://github.com/roc-lang/roc"
+  kind: "resource"
+  title: "Roc compiler"
+  summary: "The Roc compiler, standard library and language source."
+  tags: ["compiler", "language"]
+  docs: "https://www.roc-lang.org/docs/stable/"
+
+- url: "https://github.com/lukewilliamboswell/roc-signals"
+  kind: "platform"
+  title: "Roc Signals"
+  summary: "Build interactive browser apps in Roc and WebAssembly."
+  tags: ["web", "ui", "wasm"]
+  docs: "https://lukewilliamboswell.github.io/roc-signals/docs/guide/"
+  examples: "https://lukewilliamboswell.github.io/roc-signals/examples/"
+  description: |-
+    Roc Signals connects the pieces of a view to the state they read. This directory uses it to fetch a page of projects when you choose a category.
+
+    Here is a small view that counts clicks. The button updates the counter and the label reads the signal.
+
+    ```roc
+    import pf.Engine
+    import pf.Html
+
+    counter = || Engine.state(0.I64, |count|
+        Html.div("counter", [
+            Html.span_s("${count.signal()}", []),
+            Html.button(
+                "Add one",
+                [],
+                count.update(|n| n + 1),
+            ),
+        ])
+    )
+    ```
+
+- url: "https://github.com/lukewilliamboswell/roc-ansi"
+  kind: "package"
+  title: "roc-ansi"
+  summary: "ANSI escape codes for color, styling & cursor control."
+  tags: ["terminal", "cli"]
+
+- url: "https://github.com/Karakatiza666/roc-apache-arrow"
+  kind: "package"
+  title: "roc-apache-arrow"
+  summary: "Apache Arrow columnar format: zero-copy access to host arrays through the C Data Interface, and an IPC stream reader."
+  tags: ["data", "arrow"]
+
+- url: "https://github.com/Karakatiza666/roc-app-header"
+  kind: "package"
+  title: "roc-app-header"
+  summary: "Read and edit Roc app, package and platform headers, parse package release URLs, and select versions (MVS)."
+  tags: ["parsing", "dependencies"]
+
+- url: "https://github.com/hasnep/roc-ascii"
+  kind: "package"
+  title: "roc-ascii"
+  summary: "ASCII string and character types."
+  tags: ["text", "ascii"]
+
+- url: "https://github.com/Karakatiza666/roc-base58"
+  kind: "package"
+  title: "roc-base58"
+  summary: "Base58 encoding and decoding with the Bitcoin alphabet."
+  tags: ["encoding", "base58"]
+
+- url: "https://github.com/niclas-ahden/roc-base64"
+  kind: "package"
+  title: "roc-base64"
+  summary: "Base64 encoding and decoding."
+  tags: ["encoding", "base64"]
+
+- url: "https://github.com/lukewilliamboswell/roc-blueprint"
+  kind: "tool"
+  title: "roc-blueprint"
+  summary: "Configure development environments, builds and tasks in Blueprint.roc."
+  tags: ["build", "automation"]
+
+- url: "https://github.com/Karakatiza666/roc-cbor"
+  kind: "package"
+  title: "roc-cbor"
+  summary: "CBOR encoding and decoding with derived readers and writers."
+  tags: ["serialization", "cbor"]
+
+- url: "https://github.com/Karakatiza666/roc-cloudflare-workers"
+  kind: "platform"
+  title: "roc-cloudflare-workers"
+  summary: "Build Cloudflare Workers apps that handle many concurrent requests per isolate, with most Workers APIs available."
+  tags: ["web", "cloudflare"]
+
+- url: "https://github.com/Karakatiza666/roc-cloudflare-workers-cli"
+  kind: "tool"
+  title: "roc-cloudflare-workers-cli"
+  summary: "Companion CLI for the Cloudflare Workers platform: project setup and Wrangler config checks."
+  tags: ["cloudflare", "cli"]
+
+- url: "https://github.com/niclas-ahden/roc-crc32"
+  kind: "package"
+  title: "roc-crc32"
+  summary: "CRC32 checksum calculation."
+  tags: ["checksum", "data"]
+
+- url: "https://github.com/niclas-ahden/roc-database-url"
+  kind: "package"
+  title: "roc-database-url"
+  summary: "DATABASE_URL parsing."
+  tags: ["database", "parsing"]
+
+- url: "https://github.com/niclas-ahden/roc-deflate"
+  kind: "package"
+  title: "roc-deflate"
+  summary: "DEFLATE compression."
+  tags: ["compression", "data"]
+
+- url: "https://github.com/lukewilliamboswell/roc-docx"
+  kind: "package"
+  title: "roc-docx"
+  summary: "Read and write Word documents (.docx) in pure Roc."
+  tags: ["documents", "docx"]
+
+- url: "https://github.com/lukewilliamboswell/roc-font"
+  kind: "package"
+  title: "roc-font"
+  summary: "Read TrueType/OpenType fonts and shape text into positioned glyphs, in pure Roc."
+  tags: ["fonts", "graphics"]
+
+- url: "https://github.com/lukewilliamboswell/roc-graph-layout"
+  kind: "package"
+  title: "roc-graph-layout"
+  summary: "Lay out graphs and render Mermaid diagrams as SVG."
+  tags: ["graphs", "diagrams"]
+  examples: "https://github.com/lukewilliamboswell/roc-graph-layout#mermaid-diagrams"
+  description: |-
+    Start with the layout package when you already have nodes and edges. For diagrams written as text, the project publishes a separate Mermaid package. Its `Mermaid.svg` function produces a standalone SVG.
+
+- url: "https://cdn.jasperwoudenberg.com/gregorian.html"
+  kind: "package"
+  title: "roc-gregorian"
+  summary: "Working with dates and times."
+  tags: ["dates", "time"]
+  description: |-
+    Construct a date, move forward a few days and print it in ISO format. This example crosses a month boundary.
+
+    ```roc
+    import gregorian.Date
+
+    ## Adding three days crosses into October.
+    expect {
+        date = Date.new({
+            year: 2026,
+            month: Sep,
+            day: 28,
+        })?
+        date.add(3).iso8601() == "2026-10-01"
+    }
+    ```
+
+- url: "https://github.com/lukewilliamboswell/roc-gui"
+  kind: "platform"
+  title: "roc-gui"
+  summary: "Experimental cross-platform GUI using GPUI."
+  tags: ["gui", "desktop"]
+
+- url: "https://github.com/niclas-ahden/roc-hmac"
+  kind: "package"
+  title: "roc-hmac"
+  summary: "HMAC in pure Roc."
+  tags: ["hashing", "authentication"]
+
+- url: "https://github.com/niclas-ahden/roc-human-readable-file-size"
+  kind: "package"
+  title: "roc-human-readable-file-size"
+  summary: "Format your file sizes."
+  tags: ["formatting", "data"]
+
+- url: "https://github.com/imclerran/roc-isodate"
+  kind: "package"
+  title: "roc-isodate"
+  summary: "Date, time, and duration types with ISO 8601 parsing and formatting."
+  tags: ["dates", "time", "parsing"]
+
+- url: "https://github.com/grayrest/roc-just"
+  kind: "tool"
+  title: "roc-just"
+  summary: "A Roc port of the just task runner."
+  tags: ["cli", "automation"]
+
+- url: "https://github.com/Karakatiza666/roc-jwt"
+  kind: "package"
+  title: "roc-jwt"
+  summary: "Decode JSON Web Tokens, check alg and claims, and select keys from a JWK Set (bring your own crypto)."
+  tags: ["jwt", "authentication"]
+
+- url: "https://github.com/niclas-ahden/roc-maybe"
+  kind: "package"
+  title: "roc-maybe"
+  summary: "Represent optional values with a Maybe type."
+  docs: "https://roc-lang.org/faq#option-type"
+  tags: ["types", "optional"]
+
+- url: "https://github.com/Karakatiza666/roc-mcp-sdk"
+  kind: "package"
+  title: "roc-mcp-sdk"
+  summary: "Write Model Context Protocol (MCP) servers: tools, resources, prompts and requests to the client, over stdio on any platform."
+  tags: ["mcp", "servers"]
+
+- url: "https://github.com/niclas-ahden/roc-md5"
+  kind: "package"
+  title: "roc-md5"
+  summary: "MD5 in pure Roc."
+  tags: ["hashing", "md5"]
+
+- url: "https://github.com/lukewilliamboswell/roc-native-android"
+  kind: "platform"
+  title: "roc-native-android"
+  summary: "Native Android apps."
+  tags: ["android", "mobile"]
+
+- url: "https://github.com/lukewilliamboswell/roc-native-macos"
+  kind: "platform"
+  title: "roc-native-macos"
+  summary: "Native macOS applications."
+  tags: ["macos", "desktop"]
+
+- url: "https://github.com/lukewilliamboswell/roc-native-windows"
+  kind: "platform"
+  title: "roc-native-windows"
+  summary: "Native Windows applications."
+  tags: ["windows", "desktop"]
+
+- url: "https://github.com/niclas-ahden/roc-non-zero"
+  kind: "package"
+  title: "roc-non-zero"
+  summary: "Non-zero number type."
+  tags: ["types", "numbers"]
+
+- url: "https://github.com/Pixelsprout/roc-odin-glue"
+  kind: "tool"
+  title: "roc-odin-glue"
+  summary: "Glue script for hosts written in Odin."
+  tags: ["bindings", "odin"]
+
+- url: "https://github.com/niclas-ahden/roc-openapi"
+  kind: "package"
+  title: "roc-openapi"
+  summary: "Validate HTTP request bodies against OpenAPI 3.x specs."
+  tags: ["web", "openapi"]
+
+- url: "https://github.com/roc-lang/roc-overlay"
+  kind: "tool"
+  title: "roc-overlay"
+  summary: "A Nix flake to easily install Roc new-compiler nightlies."
+  tags: ["nix", "compiler"]
+
+- url: "https://github.com/lukewilliamboswell/roc-pandoc"
+  kind: "package"
+  title: "roc-pandoc"
+  summary: "Build Pandoc documents with a type-safe interface."
+  tags: ["documents", "pandoc"]
+
+- url: "https://github.com/lukewilliamboswell/roc-parser"
+  kind: "package"
+  title: "roc-parser"
+  summary: "Parse CSV, JSON, YAML, Markdown and Roc source with composable parsers."
+  tags: ["parsing", "csv", "json", "yaml"]
+  docs: "https://lukewilliamboswell.github.io/roc-parser/"
+  examples: "https://github.com/lukewilliamboswell/roc-parser/tree/main/examples"
+  description: |-
+    Decode structured data straight into Roc values. The return type tells `CSV.decode_str` how to read each column.
+
+    ```roc
+    import parser.CSV
+
+    City : { name : Str, population : U64 }
+
+    # Read the column names from the first row
+    cities : Str -> Try(List(City), [InvalidCsv(CSV.Error)])
+    cities = |text| CSV.decode_str(text, {})
+
+    ## Population decodes as a number.
+    expect {
+        rows = cities("name,population\nPerth,20")?
+        rows == [{ name: "Perth", population: 20 }]
+    }
+    ```
+
+    This directory uses three other modules from the package. `Yaml` reads the catalogue, `Markdown` finds example blocks and `RocSyntax` highlights the code you see here.
+
+- url: "https://github.com/lukewilliamboswell/roc-pdf"
+  kind: "package"
+  title: "roc-pdf"
+  summary: "PDF generation."
+  tags: ["documents", "pdf"]
+
+- url: "https://github.com/niclas-ahden/roc-pg"
+  kind: "package"
+  title: "roc-pg"
+  summary: "PostgreSQL client with compile-time checked SQL."
+  tags: ["database", "postgres", "sql"]
+
+- url: "https://github.com/lukewilliamboswell/roc-platform-template-go"
+  kind: "template"
+  title: "roc-platform-template-go"
+  summary: "Go platform template."
+  tags: ["platforms", "go"]
+
+- url: "https://github.com/lukewilliamboswell/roc-platform-template-rust"
+  kind: "template"
+  title: "roc-platform-template-rust"
+  summary: "Rust platform template."
+  tags: ["platforms", "rust"]
+
+- url: "https://github.com/lukewilliamboswell/roc-platform-template-zig"
+  kind: "template"
+  title: "roc-platform-template-zig"
+  summary: "Zig platform template."
+  tags: ["platforms", "zig"]
+
+- url: "https://github.com/niclas-ahden/roc-playwright"
+  kind: "package"
+  title: "roc-playwright"
+  summary: "Browser automation in Roc using Playwright."
+  tags: ["web", "testing"]
+
+- url: "https://github.com/niclas-ahden/roc-prng"
+  kind: "package"
+  title: "roc-prng"
+  summary: "Pseudo-random number generation."
+  tags: ["random", "math"]
+
+- url: "https://github.com/kili-ilo/roc-random"
+  kind: "package"
+  title: "roc-random"
+  summary: "Random number generation."
+  tags: ["random", "math"]
+
+- url: "https://github.com/lukewilliamboswell/roc-ray"
+  kind: "platform"
+  title: "roc-ray"
+  summary: "Cross-platform graphics using Raylib."
+  tags: ["graphics", "games"]
+
+- url: "https://github.com/jaredramirez/roc-redis"
+  kind: "package"
+  title: "roc-redis"
+  summary: "A binary-safe, platform-agnostic Redis client for Roc."
+  tags: ["redis", "database"]
+
+- url: "https://github.com/grayrest/roc-regex"
+  kind: "package"
+  title: "roc-regex"
+  summary: "Regular expressions."
+  tags: ["text", "regex"]
+
+- url: "https://github.com/Karakatiza666/roc-reify-nightlies"
+  kind: "tool"
+  title: "roc-reify-nightlies"
+  summary: "Nightly releases of a Roc compiler fork with reflection support."
+  tags: ["compiler", "reflection"]
+
+- url: "https://cdn.jasperwoudenberg.com/rvn.html"
+  kind: "package"
+  title: "roc-rvn"
+  summary: "A Roc-like serialization format."
+  tags: ["serialization", "parsing"]
+
+- url: "https://github.com/Karakatiza666/roc-s2-geometry"
+  kind: "package"
+  title: "roc-s2-geometry"
+  summary: "Port of Google's S2 Geometry Library: spherical geometry and hierarchical cell IDs for spatial indexing."
+  tags: ["geometry", "spatial"]
+
+- url: "https://github.com/niclas-ahden/roc-scram"
+  kind: "package"
+  title: "roc-scram"
+  summary: "SCRAM in pure Roc."
+  tags: ["authentication", "database"]
+
+- url: "https://github.com/Karakatiza666/roc-semver"
+  kind: "package"
+  title: "roc-semver"
+  summary: "Semantic Versioning 2.0.0 versions and npm/Cargo-style version ranges."
+  tags: ["versions", "parsing"]
+
+- url: "https://github.com/niclas-ahden/roc-sendgrid"
+  kind: "package"
+  title: "roc-sendgrid"
+  summary: "Send emails using SendGrid in Roc."
+  tags: ["email", "web"]
+
+- url: "https://github.com/niclas-ahden/roc-spec"
+  kind: "package"
+  title: "roc-spec"
+  summary: "Parallel tests with isolated test environments."
+  tags: ["testing", "automation"]
+
+- url: "https://github.com/lukewilliamboswell/roc-star"
+  kind: "platform"
+  title: "roc-star"
+  summary: "Test correctness and measure the performance of pure Roc code."
+  tags: ["testing", "performance"]
+  docs: "https://lukewilliamboswell.github.io/roc-star/"
+
+- url: "https://www.npmjs.com/package/roc-syntax-mcp"
+  kind: "tool"
+  title: "roc-syntax-mcp"
+  summary: "An MCP server for learning Roc and searching for functions by type."
+  tags: ["mcp", "search"]
+
+- url: "https://github.com/Karakatiza666/roc-tar"
+  kind: "package"
+  title: "roc-tar"
+  summary: "Streaming tar archive reader (ustar, pax, GNU long names)."
+  tags: ["archives", "tar"]
+
+- url: "https://github.com/lukewilliamboswell/roc-time"
+  kind: "package"
+  title: "roc-time"
+  summary: "Dates, times, and durations."
+  tags: ["dates", "time"]
+
+- url: "https://github.com/Karakatiza666/roc-toml"
+  kind: "package"
+  title: "roc-toml"
+  summary: "TOML 1.0 parsing and printing, with edits that keep comments and formatting."
+  tags: ["parsing", "toml"]
+
+- url: "https://github.com/grayrest/roc-tower-platform"
+  kind: "platform"
+  title: "roc-tower-platform"
+  summary: "Web servers with pure handlers, built on Rust's hyper/Tower and SQLite."
+  tags: ["web", "servers", "database"]
+
+- url: "https://github.com/niclas-ahden/roc-url"
+  kind: "package"
+  title: "roc-url"
+  summary: "URL parsing and construction."
+  tags: ["web", "parsing"]
+
+- url: "https://github.com/jaredramirez/roc-uuid"
+  kind: "package"
+  title: "roc-uuid"
+  summary: "RFC 9562 UUIDs with parsing, versions 3, 4, 5, 7 and 8, and version 7 IDs that stay in order, on any platform."
+  tags: ["uuid", "identifiers"]
+
+- url: "https://github.com/niclas-ahden/roc-vcr"
+  kind: "package"
+  title: "roc-vcr"
+  summary: "Record and replay HTTP interactions in your test suite."
+  tags: ["web", "testing"]
+
+- url: "https://github.com/roc-lang/roc-vscode"
+  kind: "tool"
+  title: "roc-vscode"
+  summary: "VSCode plugin."
+  tags: ["editors", "vscode"]
+
+- url: "https://github.com/lukewilliamboswell/roc-wasm4"
+  kind: "platform"
+  title: "roc-wasm4"
+  summary: "WASM-4 Games."
+  tags: ["games", "wasm"]
+
+- url: "https://github.com/Karakatiza666/roc-websocket"
+  kind: "package"
+  title: "roc-websocket"
+  summary: "Platform-independent WebSocket (RFC 6455) to use in packages and apps: protocol core, client and server that platform adapters implement."
+  tags: ["web", "network"]
+
+- url: "https://github.com/niclas-ahden/roc-xlsx"
+  kind: "package"
+  title: "roc-xlsx"
+  summary: "XLSX spreadsheets."
+  tags: ["documents", "spreadsheets"]
+
+- url: "https://github.com/niclas-ahden/roc-xml"
+  kind: "package"
+  title: "roc-xml"
+  summary: "Simple XML generation."
+  tags: ["xml", "serialization"]
+
+- url: "https://github.com/niclas-ahden/roc-zip"
+  kind: "package"
+  title: "roc-zip"
+  summary: "Create and extract basic ZIP archives in Roc."
+  tags: ["archives", "compression"]
+
+- url: "https://github.com/D35P4C1T0/rocboy"
+  kind: "platform"
+  title: "rocboy"
+  summary: "Emulate Game Boy and Game Boy Color hardware."
+  tags: ["games", "emulation"]
+
+- url: "https://ageron.github.io/roclet/"
+  kind: "tool"
+  title: "Roclet"
+  summary: "Reactive notebooks in Roc that run in your browser, as Roc apps, or export to Markdown."
+  tags: ["web", "notebooks"]
+
+- url: "https://github.com/mpizenberg/rocsat"
+  kind: "package"
+  title: "rocsat"
+  summary: "SAT solver."
+  tags: ["logic", "solver"]
+
+- url: "https://github.com/roc-lang/setup-roc"
+  kind: "tool"
+  title: "setup-roc"
+  summary: "GitHub Action to install Roc — supports new-compiler nightlies (version: nightly-new-compiler)."
+  tags: ["ci", "compiler"]
+
+- url: "https://github.com/hassox/termigan"
+  kind: "showcase"
+  title: "termigan"
+  summary: "Standalone browser terminal viewer with a pure Roc WebAssembly VT core (zero imports), Canvas 2D renderer, mirror/fit scaling, and HTML Popover expansion."
+  tags: ["terminal", "wasm"]
+
+- url: "https://github.com/obust/terrocotta"
+  kind: "package"
+  title: "Terrocotta"
+  summary: "GUI library with a Clay-style layout engine and MVU architecture, rendering via roc-ray."
+  tags: ["gui", "graphics"]
+
+- url: "https://github.com/faldor20/tree-sitter-roc"
+  kind: "tool"
+  title: "tree-sitter-roc"
+  summary: "Tree-sitter grammar (updated for the new syntax) — also powers Helix & Neovim."
+  tags: ["editors", "parsing"]
+
+- url: "https://github.com/roc-lang/unicode"
+  kind: "package"
+  title: "unicode"
+  summary: "Unicode text processing (grapheme clusters, code points)."
+  tags: ["text", "unicode"]
+
+- url: "https://github.com/lukewilliamboswell/weaver"
+  kind: "package"
+  title: "Weaver"
+  summary: "Ergonomic command-line argument parser."
+  tags: ["cli", "parsing"]
+
+- url: "https://github.com/h2000/zed-roc"
+  kind: "tool"
+  title: "zed-roc"
+  summary: "Zed editor support, using the new grammar & LSP."
+  tags: ["editors", "zed"]

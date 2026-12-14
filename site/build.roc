@@ -1,0 +1,269 @@
+app [main!] {
+	cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/8.0.0/QPjv6NUUjYwRwr35Xfj1pjfTLRMre7ZnWq2zyQpxs7M.tar.zst",
+}
+
+import cli.OsStr
+import cli.Path
+import cli.Stdout
+import cli.Url
+import parser.Yaml
+import Catalog
+import Page
+
+Submission : {
+	url : Url,
+	kind : Str,
+	tags : List(Str),
+	summary : Str,
+	title : Try(Str, [Missing]),
+	docs : Try(Url, [Missing]),
+	examples : Try(Url, [Missing]),
+	source : Try(Url, [Missing]),
+	description : Try(Str, [Missing]),
+}
+
+Publication : { project : Catalog.Project, page : Page }
+
+# Parse each link at the YAML boundary and validate the whole input before writing.
+prepare : Str -> Try(List(Publication), _)
+prepare = |source| {
+	decoded : Try(List(Submission), [InvalidYaml(Yaml.Error)])
+	decoded = Yaml.decode_str(source, { unknown_keys: Reject })
+	submissions = decoded?
+	var $paths = Set.empty()
+	var $publications = []
+	for submission in submissions {
+		url = submission.url.to_str()
+		for destination in [
+			Ok(submission.url),
+			submission.docs,
+			submission.examples,
+			submission.source,
+		] {
+			match destination {
+				Ok(link) if link.scheme() != Https => {
+					return Err(RequiresHttps(link.to_str()))
+				}
+				_ => {}
+			}
+		}
+		scope = Catalog.parse_scope(submission.kind)?
+		kind = match scope {
+			Only(category) => category
+			All => {
+				return Err(ExpectedProjectKind(url))
+			}
+		}
+		title = submission.title ?? url.drop_prefix("https://")
+		if title.trim().is_empty() {
+			return Err(EmptyTitle(url))
+		}
+		if submission.summary.trim().is_empty() {
+			return Err(EmptySummary(url))
+		}
+		if submission.tags.is_empty() {
+			return Err(MissingTags(url))
+		}
+		for tag in submission.tags {
+			if tag.trim().is_empty() or tag.contains("\n") or tag.contains("\t") {
+				return Err(InvalidTag({ url, tag }))
+			}
+		}
+		# Short numeric permalink derived from the entire URL, with collision detection.
+		code = url.to_utf8().fold(0.U64, |hash, byte| (hash * 257 + byte.to_u64()) % 10000000000000061)
+		path = "p/${code.to_str()}.html"
+		if $paths.contains(path) {
+			return Err(DuplicatePath({ url, path }))
+		}
+		$paths = $paths.insert(path)
+		project : Catalog.Project
+		project = {
+			url,
+			title,
+			kind,
+			summary: submission.summary,
+			tags: submission.tags,
+			path,
+		}
+		page = Page.project(
+			project,
+			{
+				links: {
+					project: submission.url,
+					docs: submission.docs,
+					examples: submission.examples,
+					source: submission.source,
+				},
+				description: submission.description ?? "",
+			},
+		)
+		$publications = $publications.append({ project, page })
+	}
+	Ok($publications)
+}
+
+# Lexicographic ordering by case-folded UTF-8, independent of the machine locale.
+alphabetical : Str, Str -> [Before, Same, After]
+alphabetical = |left, right| {
+	first = left.with_ascii_lowercased().to_utf8()
+	second = right.with_ascii_lowercased().to_utf8()
+	for (index, byte) in first.iter().with_index() {
+		match second.get(index) {
+			Err(_) => {
+				return After
+			}
+			Ok(other) if byte != other => {
+				return byte.order_relative_to(other)
+			}
+			Ok(_) => {}
+		}
+	}
+	first.len().order_relative_to(second.len())
+}
+
+popular_topics : List(Catalog.Project) -> List(Str)
+popular_topics = |projects| {
+	var $counts = Dict.empty()
+	for project in projects {
+		for tag in project.tags {
+			$counts = $counts.insert(tag, ($counts.get(tag) ?? 0.U64) + 1)
+		}
+	}
+	counts = $counts
+	counts.keys()
+		.sort_with(alphabetical)
+		.sort_by_reversed(|tag| counts.get(tag) ?? crash "popular_topics: keys came from counts")
+		.take_first(10)
+}
+
+write! = |{ name, content }| Path.write_utf8!(Path.utf8("dist/${name}"), content)
+
+publish! = |content| {
+	digest = Crypto.SHA256.hash(content.to_utf8()).to_hex()
+	write!({ name: Catalog.object_path(digest), content })?
+	Ok(digest)
+}
+
+# Select all matching content using the same ordering for keys and cards.
+publish_scope! = |group, { counts, topics, scope }| {
+	var $keys = []
+	var $cards = []
+	var $start = 0.U64
+	if group.len() > Catalog.page_size {
+		while $start < group.len() {
+			rows = group.sublist({ start: $start, len: Catalog.block_size })
+			$cards = $cards.append(publish!(Json.to_str(rows))?)
+			if $start % Catalog.key_size == 0 {
+				slice = group.sublist({ start: $start, len: Catalog.key_size })
+				$keys = $keys.append(publish!(Str.join_with(slice.map(Catalog.search_line), "\n"))?)
+			}
+			$start = $start + Catalog.block_size
+		}
+	}
+	manifest : Catalog.Manifest
+	manifest = {
+		counts,
+		topics,
+		projects: group.take_first(Catalog.page_size),
+		keys: $keys,
+		cards: $cards,
+	}
+	write!({
+		name: Catalog.manifest_path(scope),
+		content: Json.to_str(manifest),
+	})
+}
+
+cache_headers = || {
+	manifests = Catalog.scopes.map(|scope| "/${Catalog.manifest_path(scope)}\n  Cache-Control: no-cache")
+	fresh = [
+		"/",
+		"/index.html",
+		"/p/*",
+		"/style.css",
+		"/mark.svg",
+		"/ui.js",
+	].map(|path| "${path}\n  Cache-Control: no-cache")
+	immutable = ["/${Catalog.object_root}/*", "/assets/*"].map(|path|
+		"${path}\n  Cache-Control: public, max-age=31536000, immutable")
+	Str.join_with(immutable.concat(manifests).concat(fresh), "\n\n")
+}
+
+main! : List(OsStr) => Try({}, _)
+main! = |_args| {
+	source = Path.read_utf8!("../index.yaml")?
+	publications = prepare(source)?
+	guide = Path.read_utf8!("../docs/entry-template.md")?
+	Path.create_all!(Path.utf8("dist/${Catalog.object_root}"))?
+	Path.create_all!("dist/p")?
+	write!({ name: "p/contribute.html", content: Page.contribute(guide).to_str() })?
+	for publication in publications {
+		write!({ name: publication.project.path, content: publication.page.to_str() })?
+	}
+	projects = publications.map(|publication| publication.project)
+		.sort_with(|left, right| alphabetical(left.title, right.title))
+	matches = |scope| match scope {
+		All => projects
+		Only(kind) => projects.keep_if(|project| project.kind == kind)
+	}
+	counts = Catalog.scopes.fold(
+		Dict.empty(),
+		|acc, scope| acc.insert(Catalog.category(scope).slug, matches(scope).len()),
+	)
+	topics = popular_topics(projects)
+	for scope in Catalog.scopes {
+		publish_scope!(
+			matches(scope),
+			{
+				counts,
+				topics,
+				scope,
+			},
+		)?
+	}
+	for asset in [
+		"style.css",
+		"ui.js",
+		"mark.svg",
+		"blocks.svg",
+	] {
+		write!({ name: asset, content: Path.read_utf8!(Path.utf8(asset))? })?
+	}
+	write!({ name: "_headers", content: cache_headers() })?
+	Stdout.line!("Built ${projects.len().to_str()} entries")?
+	Ok({})
+}
+
+## Default titles preserve the publisher path.
+expect {
+	projects = prepare("- url: https://example.org/a/json\n  kind: package\n  summary: Parse JSON\n  tags: [json]")?
+	projects.first()?.project.title == "example.org/a/json"
+}
+
+## Unrecognized kinds cannot become file paths.
+expect {
+	source = "- url: https://example.org/a\n  kind: other\n  summary: Example\n  tags: [demo]"
+	match prepare(source) {
+		Err(UnknownScope("other")) => True
+		_ => False
+	}
+}
+
+## Duplicate URL submissions fail before any pages are written.
+expect {
+	row = "- url: https://example.org/a\n  kind: package\n  summary: Example\n  tags: [demo]"
+	match prepare("${row}\n${row}") {
+		Err(DuplicatePath(_)) => True
+		_ => False
+	}
+}
+
+## Reject unknown fields instead of silently omitting them.
+expect prepare("- url: https://example.org/\n  kind: tool\n  summary: Demo\n  tags: [demo]\n  typo: bad").is_err()
+
+## Entry URLs must use HTTPS.
+expect prepare("- url: http://example.org/\n  kind: tool\n  summary: Demo\n  tags: [demo]").is_err()
+
+## A prefix comes before a longer title regardless of ASCII case.
+expect alphabetical("ROc", "roc-parser") == Before

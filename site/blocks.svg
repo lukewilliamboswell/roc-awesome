@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 220" fill="none">
+  <defs>
+    <pattern id="grid" width="56" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 28 0 56 16 28 32Z" stroke="#9e85f6" opacity=".24" stroke-width=".8"/></pattern>
+    <radialGradient id="fade"><stop offset=".3" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mask"><ellipse cx="230" cy="130" rx="226" ry="95" fill="url(#fade)"/></mask>
+    <linearGradient id="face" x2=".85" y2="1"><stop stop-color="#c8b8ff"/><stop offset="1" stop-color="#8962ef"/></linearGradient>
+    <linearGradient id="edge" x2="1" y2="1"><stop stop-color="#8056e6"/><stop offset="1" stop-color="#5534bf"/></linearGradient>
+    <g id="cube" stroke="#5736bb" stroke-linejoin="round" stroke-width="1.25">
+      <path d="m0 0 40 23v46L0 46Z" fill="url(#face)"/>
+      <path d="m40 23 40-23v46L40 69Z" fill="url(#edge)"/>
+      <path d="M0 0 40-23 80 0 40 23Z" fill="#dfd5ff"/>
+      <path d="m1 1 38 22v44" stroke="white" stroke-opacity=".65"/>
+      <path d="M3 0 40-21 77 0" stroke="white" stroke-opacity=".75"/>
+    </g>
+    <g id="outline" stroke="#9a80ea" stroke-linejoin="round" stroke-width="1.2">
+      <path d="m0 0 40-23 40 23v46L40 69 0 46Z" fill="#ede8ff" fill-opacity=".62"/>
+      <path d="m0 0 40 23 40-23M40 23v46"/>
+      <path d="M0 46 40 23V-23M40 23 80 46" stroke-dasharray="3 4" opacity=".5"/>
+    </g>
+    <path id="spark" d="M0-11Q1-1 9 0 1 1 0 11-1 1-9 0-1-1 0-11" fill="#8966ed"/>
+  </defs>
+  <path fill="url(#grid)" mask="url(#mask)" d="M0 0h450v220H0z"/>
+  <g stroke="#a28aec" stroke-width="1.25">
+    <path d="m38 140 69-40 81 47 45-26 85 49 93-54M69 87l43-25 64 37 101-58 96 55" stroke-dasharray="4 5"/>
+    <path d="m70 169 57-33 94 54 83-48 34 20 48-28"/>
+    <g fill="#d4c3ff"><circle cx="70" cy="169" r="3"/><circle cx="386" cy="134" r="3"/><circle cx="69" cy="87" r="3"/><circle cx="318" cy="170" r="3"/></g>
+  </g>
+  <path fill="#8a60ef" opacity=".14" d="m127 135 102-59 116 67-101 58z"/>
+  <use href="#outline" transform="translate(121 95) scale(.82)"/>
+  <use href="#cube" x="194" y="68"/>
+  <use href="#cube" x="151" y="94"/>
+  <use href="#cube" x="238" y="94"/>
+  <use href="#cube" x="194" y="120"/>
+  <use href="#cube" x="194" y="14" transform="translate(0,17)"/>
+  <use href="#outline" transform="translate(318 53) scale(.55)"/>
+  <use href="#cube" transform="translate(88 119) scale(.4)"/>
+  <use href="#outline" transform="translate(327 121) scale(.37)"/>
+  <use href="#spark" x="158" y="47"/><use href="#spark" transform="translate(298 24) scale(.65)"/>
+  <use href="#spark" transform="translate(388 88) scale(.65)"/>
+</svg>

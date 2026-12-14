@@ -1,0 +1,5 @@
+/site/dist/
+/site/.signals/
+/site/*.exe
+/site/*.pdb
+/site/*.wasm

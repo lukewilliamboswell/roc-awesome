@@ -1,0 +1,158 @@
+# A discovery index for Roc
+
+Spike · 14 December 2026
+
+The index helps people find projects for the current Roc compiler and get to
+the publisher's instructions. Contributors maintain a single `index.yaml` by
+pull request. The website build reads that file with roc-parser and prepares
+the search index and detail pages from the submitted content.
+It needs no access to project repositories, package bundles or release APIs.
+
+## What an entry means
+
+A listing says someone has a useful Roc project or resource to share. It
+carries no claim about build success, compiler compatibility, quality or
+maintenance. Projects for the old Rust compiler are outside the index. A
+project that has migrated can link to its current work.
+
+**Use the publisher's URL as the key.** Show the host and full path prominently
+on every package and platform result and make them searchable. For example,
+`https://example.org/alice/json` and `https://example.org/bob/json` can both
+appear as “JSON”. Neither publisher gets exclusive use of `json`, a preferred
+search position or a short route reserved for their project. The build gives
+each detail page a stable filename based on the full URL. Changing the URL
+changes the permalink.
+
+Choose an existing, durable page for the specific project. Preserve path case
+and any meaningful fragment. A repository, project site or documentation page
+can all work. The URL identifies a listing. Roc uses the actual
+[dependency URL and content hash](https://www.roc-lang.org/docs/stable/langref/packages/)
+when someone uses a published bundle, and the consumer chooses their own
+shorthand. Send readers to the publisher for that URL.
+
+Two cases from the [current list](../README.md) illustrate why this matters.
+
+- [Gregorian](https://cdn.jasperwoudenberg.com/gregorian.html) and
+  [RVN](https://cdn.jasperwoudenberg.com/rvn.html) share a source repository.
+  Their publisher [chose separate landing pages](https://github.com/lukewilliamboswell/roc-awesome/commit/1af7eb0).
+  Each page makes a useful entry.
+- [Graph Layout and Mermaid](https://github.com/lukewilliamboswell/roc-graph-layout/releases/tag/0.4.0)
+  ship together as separate packages. The repository page and its
+  [Mermaid section](https://github.com/lukewilliamboswell/roc-graph-layout#mermaid-diagrams)
+  give readers two useful destinations. If a project has only one shared
+  destination, describe the components together until they have distinct links.
+
+## What we ask contributors to write
+
+| Required field | What readers get |
+| --- | --- |
+| `url` | The publisher's full project URL, which identifies the entry and opens the starting page. |
+| `kind` | A filter for `package`, `platform`, `tool`, `template`, `showcase` or `resource`. |
+| `summary` | One sentence describing a concrete task or use case. |
+| `tags` | A few reusable topics or formats that help readers narrow results. |
+
+Optional fields should earn their place on a result.
+
+| Optional field | When it helps |
+| --- | --- |
+| `title` | A familiar display name or article title when the URL alone is hard to read. Titles may repeat. |
+| `docs` | Direct link to a guide or API reference. |
+| `examples` | Direct link to a worked example, live demo or project page showing the output. |
+| `source` | Source repository when it differs from the starting page. |
+| `description` | A few paragraphs and optional fenced Roc examples on the detail page. |
+
+See the [entry template and editing guide](entry-template.md) for examples
+and a prompt contributors can give an AI assistant.
+
+## How the design shapes contributions
+
+- **Reward clear explanations.** Search the submitted URL, title, summary and
+  tags. Use tags as filters. Extra prose and repeated keywords should never
+  boost a result. Give matching projects equal treatment
+  regardless of host, popularity or submission order.
+- **Make good documentation easy to reach.** Put the supplied docs and examples
+  links on the detail page. An author can improve their own guide or release
+  instructions without updating the index every time they publish.
+- **Include useful details in context.** A platform summary can describe the
+  experience it provides. A package that requires a particular platform
+  should say so in its summary. Omission makes no compatibility claim.
+- **Keep the maintenance cost small.** During the initial research, 314 of
+  390 module names across 53 package headers were absent from the corresponding
+  README bullets. A few distinctive search terms such as `ofx` for
+  [roc-parser](https://github.com/lukewilliamboswell/roc-parser) can help.
+  Maintaining a complete list of exports would duplicate the package docs.
+
+Leave out versions, bundle URLs, dependency graphs, capability matrices,
+build badges, activity scores, stars and downloads. The index never crawls
+upstream, extracts metadata, downloads packages or runs a compiler against
+them. Human review covers relevance, descriptions and duplicates.
+
+## Format and app
+
+YAML lets a contributor add a block without editing a neighbouring entry.
+The [roc-parser YAML guide](https://github.com/lukewilliamboswell/roc-parser/blob/main/docs/yaml.adoc)
+documents the subset we need. A top-level sequence maps to a Roc list of
+records. `Yaml.decode_str` can read it directly, with `Try(Str, [Missing])`
+for omitted links and titles. Literal blocks preserve paragraph breaks.
+
+### Code examples
+
+Keep examples alongside the prose they illustrate. At build time, use
+[roc-parser's Markdown parser](https://github.com/lukewilliamboswell/roc-parser/blob/main/docs/markdown.adoc)
+to read paragraphs, inline code and fenced code blocks in `description`.
+For fences marked `roc`, use [RocSyntax.tokenize_str and highlight_category](https://github.com/lukewilliamboswell/roc-parser/blob/main/docs/roc-syntax.adoc)
+to style the original text by token. This works for partial snippets and
+requires no dependency downloads, compilation or execution of the example.
+
+Emit escaped text in `pre` and `code` with themed spans. Keep whitespace
+and comments intact so **Copy code** copies just the source. Use plain code
+for other languages or if highlighting fails. Omit raw HTML and embedded
+images. Only the detail page needs the highlighted output.
+
+## Scaling to thousands of entries
+
+Keep the catalogue text-only. Authors can link to visual examples on their
+own sites. The index stores no images and makes no requests to those sites
+when a reader searches or opens a listing.
+
+Each kind has a manifest containing the first 12 cards, counts, popular
+tags and ordered SHA-256 hashes. Each hash names a file under
+`data/objects/`. A card block holds up to 96 summaries, and a search file
+holds up to 384 lines of normalized text. The line number across these files
+identifies a card within one manifest. Only the static detail page carries
+the longer description and highlighted code.
+
+- Browsing starts with the manifest and fetches a card block when needed.
+- The first query or tag filter loads the selected kind’s search files in
+  parallel with `Engine.gather`. A kind with at most 12 entries can search
+  its manifest directly. The app waits for all search files to report
+  accurate counts. A failed file offers a retry.
+- Subsequent keystrokes reuse the search text. Only blocks containing visible
+  results are requested. The browser can reuse unchanged files across visits.
+  Reordering entries can change multiple blocks. A description-only edit
+  leaves the search files unchanged.
+
+### Measurements from the spike
+
+The following sizes are uncompressed bytes, excluding the app shell, Wasm
+and runtime. The larger fixture used unique titles and URLs, three tags and
+about 2 KiB of description on every fourth package.
+
+| Catalogue | Source YAML | Initial manifest | Largest search file | All search text |
+| --- | ---: | ---: | ---: | ---: |
+| 99 README entries | 22,131 | 2,978 | 12,518 | 12,518 |
+| 10,000 synthetic packages | 7,323,060 | 11,912 | 57,055 | 1,485,533 |
+
+In a local Chrome test with compression and immutable caching enabled, a
+cold search for `9999` fetched 27 search files and one card block. The
+response bodies totalled 1,489,449 bytes before compression and 113,673
+bytes with gzip. Searching for `8888` needed one more card block. Returning
+to `9999` made zero catalogue requests. Reloading revalidated the manifest
+and reused all the hashed objects.
+
+The earlier single-file prototype fetched 2,444,520 uncompressed bytes for
+the first global search. The split trades more round trips for smaller
+requests and finer cache reuse. The synthetic text repeats heavily, so
+compression on real projects will differ. These local tests do not predict
+latency on a mobile connection. Measure cold searches on the deployment
+host before tuning the block sizes.
