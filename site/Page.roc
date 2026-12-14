@@ -214,14 +214,19 @@ render = |description| {
 			Heading(heading) => "<h2>${inline_html(heading.content)}</h2>"
 			Code(code) => {
 				snippet = match code.info.trim() {
+					"roc" if code.pre.starts_with("app [") => { label: "Roc app", body: highlight(code.pre) }
+					"rvn" => { label: "Raven", body: highlight(code.pre) }
 					"roc" => { label: "Roc", body: highlight(code.pre) }
 					"sh" => { label: "Shell", body: escape(code.pre) }
 					"yaml" => { label: "YAML", body: escape(code.pre) }
 					_ => { label: "Code", body: escape(code.pre) }
 				}
+				hint = if snippet.label == "Roc app" and code.pre.contains(" URL>") {
+					"<small>Replace the URL placeholders with the publishers’ release URLs.</small>"
+				} else ""
 				\\<div class="snippet">
 				\\<div>${snippet.label}<button type="button">Copy code</button></div>
-				\\<pre><code>${snippet.body}</code></pre></div>
+				\\<pre><code>${snippet.body}</code></pre>${hint}</div>
 			}
 			_ => ""
 		},

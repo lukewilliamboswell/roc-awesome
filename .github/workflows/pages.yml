@@ -23,7 +23,7 @@ jobs:
       - name: Check the Roc app and catalogue builder
         working-directory: site
         run: |
-          roc fmt --check main.roc Directory.roc Catalog.roc Page.roc Llm.roc build.roc check_site.roc signals.roc
+          roc fmt --check main.roc Directory.roc Catalog.roc Topics.roc Page.roc Llm.roc build.roc check_site.roc signals.roc
           roc test --opt=dev main.roc
           roc test --opt=dev build.roc
       - name: Build the site

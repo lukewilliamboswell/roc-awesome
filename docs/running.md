@@ -14,7 +14,8 @@ Open [the directory](http://127.0.0.1:8173/) or [search for roc-parser](http://1
 to try the highlighted examples. Press `/` to focus search. Typing searches
 the whole directory and clears any previous category or topic. Pick a
 category or topic to narrow the matches. Click it again to remove it.
-**All topics** opens a searchable list in the main panel. Choosing
+**All topics** groups filters by subject in the main panel. Try typing
+`postgresql` there to find the `postgres` topic. Choosing
 a topic closes the panel and filters the projects. Click **Roc Awesome**
 to return home. Back restores your previous search.
 
@@ -76,8 +77,10 @@ The site uses the light and dark palettes from roc-automation’s
 and [syntax highlighter](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/SyntaxHighlight.roc).
 The colors live in `site/public/style.css`. The header uses `contours.svg` as a mask
 for the theme’s link color. The pattern fades out above the results and
-disappears in print and forced colors mode. The site starts with the
-browser’s color preference and remembers a manual choice on that device.
+disappears in print and forced colors mode. The theme button cycles through
+**System**, **Light** and **Dark**. System is the default and follows the
+device preference as it changes. Light and Dark persist in the browser
+until you choose System again.
 
 ## GitHub Pages
 
@@ -118,7 +121,7 @@ catalogue tests.
 ```sh
 roc test --opt=dev build.roc
 roc test --opt=dev main.roc
-roc fmt --check main.roc Directory.roc Catalog.roc build.roc Page.roc Llm.roc check_site.roc signals.roc
+roc fmt --check main.roc Directory.roc Catalog.roc Topics.roc build.roc Page.roc Llm.roc check_site.roc signals.roc
 ```
 
 For a browser smoke test, open the directory with the network panel visible.

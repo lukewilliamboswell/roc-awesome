@@ -15,7 +15,8 @@ Keep the full URL, even when the title is unique.
 - url: "https://github.com/lukewilliamboswell/roc-signals"
   kind: "platform"
   summary: "Build interactive browser apps in Roc and WebAssembly."
-  tags: ["web", "ui", "wasm", "reactive", "browser", "frontend", "signals"]
+  tags: ["web", "ui", "wasm", "reactive", "signals"]
+  keywords: ["browser", "frontend"]
   title: "Roc Signals"
   docs: "https://lukewilliamboswell.github.io/roc-signals/docs/guide/"
   examples: "https://lukewilliamboswell.github.io/roc-signals/examples/"
@@ -28,13 +29,26 @@ help readers.
 - url: "https://cdn.jasperwoudenberg.com/gregorian.html"
   kind: "package"
   summary: "Work with dates and times in the Gregorian calendar."
-  tags: ["dates", "time"]
+  tags: ["date-time", "formatting"]
 
 - url: "https://exercism.org/tracks/roc"
   kind: "resource"
   summary: "Practice Roc with programming exercises."
   tags: ["learning", "exercises"]
 ```
+
+## Choosing topics
+
+Open **All topics** and look for the task someone wants to do. Pick a few
+labels you would expect to see together on a results page. For a package
+that writes Excel files, `documents` and `spreadsheets` work well. One
+specific tag can be enough. Most entries use two to five.
+
+Use lowercase tags with hyphens between words. Prefer the existing label
+when two words mean the same thing. Searching for `postgresql` already
+finds `postgres`. Use the optional `keywords` list for terms that help a
+reader find this particular project but would make poor filters. Skip
+words that already appear in the title, URL or summary.
 
 ## Optional description
 
@@ -45,7 +59,9 @@ early. A short example often helps more than a list of functions.
 
 For example, the roc-xlsx entry explains why writing text to a spreadsheet
 keeps the leading zero in a postcode. This excerpt uses a fenced Roc block
-so the site can highlight the code and offer a copy button.
+so the site can highlight the code and offer a copy button. For an app,
+include the header, imports and entry point. Write a short placeholder
+like `<basic-cli URL>` for each dependency. Show an observable result.
 
 ````yaml
   description: |-
@@ -54,15 +70,26 @@ so the site can highlight the code and offer a copy button.
 
     The workbook has one sheet. All cells hold text, so the postcode
     for Darwin keeps its leading zero. This writer omits formulas and
-    styles. The example imports the package under the name `xlsx`.
+    styles. This program writes `deliveries.xlsx` in the current directory.
 
     ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        xlsx: "<roc-xlsx URL>",
+    }
+
+    import pf.OsStr
+    import pf.Path
     import xlsx.Xlsx
 
-    deliveries = Xlsx.create({
-        headers: ["Town", "Postcode"],
-        rows: [["Darwin", "0800"], ["Sydney", "2000"]],
-    })
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        deliveries = Xlsx.create({
+            headers: ["Town", "Postcode"],
+            rows: [["Darwin", "0800"], ["Sydney", "2000"]],
+        })
+        Path.write_bytes!("deliveries.xlsx", deliveries)
+    }
     ```
 ````
 
@@ -95,11 +122,11 @@ tutorials in your docs. Use `examples` to link to visual material on your site.
 4. Describe what someone can do in one sentence. Mention a required platform
    if the publisher specifies one. Prefer concrete terms such as “Parse CSV
    files into records” over claims like “The best parser for Roc”.
-5. Think about what someone would type to find the project. Include the
-   task, formats and technologies that distinguish it. For example, someone
-   looking for roc-xlsx might search for `excel`, `spreadsheets` or `export`.
-   Reuse lowercase tags from related entries. Skip generic tags such as
-   `roc` and unrelated search terms.
+5. If an existing topic needs another spelling, add an alias in
+   [Topics.roc](../site/Topics.roc). For a new filter, add its tag to the
+   most relevant group there. Explain which projects should qualify in the PR.
+   An ungrouped tag appears under **Other topics**. See the
+   [topic design notes](index-research.md#topics-and-search-terms).
 6. Include optional links only when they give readers a useful next step.
    Omit missing fields. Keep links in the dedicated fields. The description
    renderer supports paragraphs, headings, emphasis, inline code and fenced
@@ -118,7 +145,10 @@ for examples.
 > URL and path. Look for an existing entry before adding one. If the project
 > only supports the old Rust compiler, leave it out. Ask me about missing
 > required facts or unclear scope. Omit unsupported optional details. Reuse
-> relevant tags and write a short, factual summary. Include a description
+> relevant tags and write a short, factual summary. Reserve keywords for
+> useful search terms missing from the summary, tags, title and URL.
+> Include the app header and named release URL placeholders in app examples.
+> Include a description
 > that explains the problem, a concrete use case and relevant constraints
 > for a reader new to the project. Use only the material I supply.
 > Do not fetch packages, run builds, invent links or infer compatibility.

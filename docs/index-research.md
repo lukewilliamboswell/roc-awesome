@@ -56,6 +56,7 @@ Optional fields should earn their place on a result.
 | Optional field | When it helps |
 | --- | --- |
 | `title` | A familiar display name or article title when the URL alone is hard to read. Titles may repeat. |
+| `keywords` | Specific search terms that would add clutter to the topic picker. |
 | `docs` | Direct link to a guide or API reference. |
 | `examples` | Direct link to a worked example, live demo or project page showing the output. |
 | `source` | Source repository when it differs from the starting page. |
@@ -64,10 +65,41 @@ Optional fields should earn their place on a result.
 See the [entry template and editing guide](entry-template.md) for examples
 and a prompt contributors can give an AI assistant.
 
+## Topics and search terms
+
+The first pass gave 99 projects 222 tags. Of those tags, 114 appeared
+once. A rare topic can still be valuable. Someone looking for a CSV
+reader benefits from a `csv` filter even if the directory has one today.
+On the other hand, separate filters for `dates`, `time` and `calendar`
+made people look in three places for the same libraries.
+
+The design borrows the distinction between categories and keywords from
+[Cargo’s manifest](https://doc.rust-lang.org/cargo/reference/manifest.html#the-keywords-field).
+We keep the project kind separate from both. The
+[W3C SKOS primer](https://www.w3.org/TR/skos-primer/#seclabel) describes
+preferred and alternative labels for a concept. We use that convention
+in a small table in [Topics.roc](../site/Topics.roc).
+
+| Decision | Example |
+| --- | --- |
+| What is this entry? | Choose one kind such as `package`. |
+| What would a reader want to filter by? | Use `database` and `postgres` for a PostgreSQL client. |
+| Is this another name for the same topic? | Map `postgresql` to `postgres` for search and topic lookup. |
+| Is the term specific to one project? | Put `splitmix64` in the generator’s optional search keywords. |
+
+The picker groups 90 preferred topics under 11 headings. Headings help
+readers scan. They do not add tags or change results. Filtering by a tag
+matches that exact tag. An alias or keyword can match a text query without
+creating a new filter. Reviewers can add aliases when a second spelling
+keeps appearing, as in [Stack Overflow’s tag synonym system](https://stackoverflow.com/help/privileges/suggest-tag-synonyms).
+Keep related topics distinct if they answer different questions. A reader
+who needs a SQLite driver would get poor results if `sqlite` were treated
+as a synonym for `database`.
+
 ## How the design shapes contributions
 
-- **Reward clear explanations.** Search the submitted URL, title, summary and
-  tags. Use tags as filters. Extra prose and repeated keywords should never
+- **Reward clear explanations.** Search the submitted URL, title, summary,
+  tags, aliases and keywords. Extra prose and repeated keywords should never
   boost a result.
 - **Identify the publisher.** Results show projects published under
   `github.com/roc-lang/` first, with a star and an Official badge. Within
@@ -130,8 +162,8 @@ identifies a card within one manifest.
   limits the preview to about 180 UTF-8 bytes and strips Markdown formatting.
   Opening a card fetches one HTML fragment with links and highlighted code.
   The app checks the fragment against the digest on the card before displaying it.
-- **All topics** loads the alphabetized tag list for the current kind.
-  The full list of 222 topics takes 2,241 bytes before compression.
+- **All topics** loads the tag list for the current kind and groups it by subject.
+  The full list of 90 topics takes 955 bytes before compression.
   The picker searches this list locally. Kinds with ten topics or fewer
   already have all their topics in the manifest.
 - Typing a query starts a global search. Selecting a kind or topic then
@@ -157,9 +189,10 @@ about 2 KiB of description on every fourth package.
 | Same 99 with expanded descriptions and 221 topics | 88,325 | 3,867 | 17,783 | 17,783 |
 | Same 99 with card previews and detail hashes | 88,325 | 7,098 | 17,783 | 17,783 |
 | Same 99 with four categories and official projects first | 88,572 | 7,110 | 17,909 | 17,909 |
+| Same 99 with app examples, curated topics and search terms | 90,313 | 7,010 | 18,014 | 18,014 |
 | 10,000 synthetic packages | 7,323,060 | 11,928 | 57,055 | 1,485,533 |
 
-All 99 detail pages now have descriptions. Twelve include a Roc example.
+All 99 detail pages have descriptions. Eleven include a Roc app and one shows a Raven file.
 The preview and digest add 3,231 bytes to the initial manifest. The search
 files stay the same size. The Markdown export uses separate files that the
 browser app never requests.

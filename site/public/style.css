@@ -59,7 +59,8 @@ nav {white-space:nowrap; gap:26px; font-size:15px; font-weight:550}
 .theme {display:grid; place-items:center; height:32px; width:32px; color:var(--ink)}
 .theme::before,.search::before {content:""; background:currentColor; width:20px; height:20px; flex:none; mask:var(--icon) center/contain no-repeat}
 .theme {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
-[data-theme="dark"] .theme {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Cpath d='M12 0v3m0 18v3M0 12h3m18 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'/%3E%3C/svg%3E")}
+[data-mode="light"] .theme {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Cpath d='M12 0v3m0 18v3M0 12h3m18 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'/%3E%3C/svg%3E")}
+[data-mode="system"] .theme {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2'%3E%3Cpath d='M2 4h20v13H2zM12 17v4m-5 0h10'/%3E%3C/svg%3E")}
 footer {display:flex; flex-wrap:wrap; gap:12px 22px; padding:20px 0 40px; border-top:1px solid var(--rule-strong); color:var(--muted); font-size:14px}
 footer span {margin-right:auto}
 footer a {white-space:nowrap}
@@ -95,7 +96,10 @@ aside h2 {font-size:23px; margin:9px 0 15px}
 /* The full vocabulary shares the results width, including on phones. */
 .topic-finder {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px 18px; border-top:1px solid var(--rule); padding:18px 0}
 .topic-finder input {color:var(--ink); background:var(--surface); width:100%; max-width:25rem; padding:8px 12px; border:1px solid var(--rule-strong); border-radius:3px}
-.topic-finder .topics {grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,100%),1fr)); gap:3px 14px; max-height:50vh; overflow-y:auto; scrollbar-width:thin}
+.topic-sections {grid-column:1/-1; max-height:50vh; overflow-y:auto; scrollbar-width:thin}
+.topic-section {display:grid; grid-template-columns:11rem 1fr; gap:0 14px; padding:8px 0; border-top:1px solid var(--rule)}
+.topic-section h3 {font-size:16px; line-height:1.45; padding:4px 0}
+.topic-section .topics {gap:0 18px}
 .topic-finder button {text-align:left}
 .topic-finder button:focus-visible {outline-offset:-1px}
 .topic-finder p {font-size:14px; color:var(--muted)}
@@ -176,6 +180,7 @@ aside h2 {font-size:23px; margin:9px 0 15px}
 .snippet {margin:24px 0; background:var(--panel); border-left:3px solid var(--link)}
 .snippet>div {justify-content:space-between; padding:14px 20px 0; font:14px var(--mono); color:var(--muted)}
 .snippet button {font:600 13px system-ui}
+.snippet small {display:block; color:var(--muted); font-size:13px; padding:0 14px 12px}
 pre {overflow:auto; margin:0; padding:16px 20px}
 .comment {color:var(--comment)} .type {color:var(--type)} .name {color:var(--name)}
 .keyword {color:var(--keyword)} .number {color:var(--number)} .string {color:var(--string)}
@@ -209,7 +214,7 @@ pre {overflow:auto; margin:0; padding:16px 20px}
   kbd {display:none}
   .toolbar {gap:10px; flex-wrap:wrap}
   .toolbar .clear {order:1}
-  .topic-finder .topics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topic-section {grid-template-columns:1fr}
   .toolbar h2 {font-size:20px}
   .pages {font-size:14px}
   .detail {margin-top:30px}

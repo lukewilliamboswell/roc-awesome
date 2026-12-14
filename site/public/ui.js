@@ -1,7 +1,33 @@
 // Page chrome shared by the directory and the static, pre-highlighted details.
 const page = document.documentElement;
-page.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-try { page.dataset.theme = localStorage.getItem('roc-theme') || page.dataset.theme; } catch {}
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const themes = ['system', 'light', 'dark'];
+const nextTheme = () => themes[(themes.indexOf(page.dataset.mode) + 1) % themes.length];
+function applyTheme(choice) {
+  const mode = themes.includes(choice) ? choice : 'system';
+  page.dataset.mode = mode;
+  page.dataset.theme = mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : mode;
+  const button = document.querySelector('.theme');
+  if (button) {
+    button.title = `Using ${mode} theme. Switch to ${nextTheme()}.`;
+    button.setAttribute('aria-label', button.title);
+  }
+}
+function restoreTheme() {
+  let choice;
+  try { choice = localStorage.getItem('roc-theme'); } catch {}
+  applyTheme(choice);
+}
+restoreTheme();
+systemDark.addEventListener('change', () => {
+  if (page.dataset.mode === 'system') applyTheme('system');
+});
+window.addEventListener('storage', event => {
+  if (event.key === 'roc-theme' || event.key === null) restoreTheme();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restoreTheme();
+});
 // Give the browser enough height to restore a history entry before Wasm mounts.
 const previousY = history.state?.directoryY;
 if (previousY > 0) {
@@ -9,9 +35,14 @@ if (previousY > 0) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyTheme(page.dataset.mode);
   document.querySelector('.theme').addEventListener('click', () => {
-    page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('roc-theme', page.dataset.theme); } catch {}
+    const next = nextTheme();
+    applyTheme(next);
+    try {
+      if (next === 'system') localStorage.removeItem('roc-theme');
+      else localStorage.setItem('roc-theme', next);
+    } catch {}
   });
 
   const app = document.getElementById('app');

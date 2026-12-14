@@ -2,6 +2,7 @@ import pf.Engine exposing [Elem, Row, RowRef, Signal, State]
 import pf.Html
 import pf.Url
 import Catalog
+import Topics
 
 Directory :: [].{
 	program : Engine.Program
@@ -430,7 +431,7 @@ matching_topics : TopicResult, Str -> List(Str)
 matching_topics = |response, filter| match response {
 	Found(all) => {
 		needle = filter.trim().with_ascii_lowercased()
-		all.keep_if(|tag| tag.with_ascii_lowercased().contains(needle))
+		all.keep_if(|tag| Topics.matches(tag, needle))
 	}
 	_ => []
 }
@@ -461,7 +462,21 @@ topic_finder = |model, answer| Engine.state(
 					term.set_value(|_old, value| value),
 				),
 				Html.p_s(message, [Engine.attr("aria-live", "polite")]),
-				topic_buttons(model.lift(), items),
+				Html.div(
+					"topic-sections",
+					[
+						Engine.each(
+							items.map(|tags| Engine.Rows.by_position(Topics.sections(tags))),
+							|section| Html.div(
+								"topic-section",
+								[
+									Engine.element("h3", [], [Engine.text_s(section.field(|group| group.heading))]),
+									topic_buttons(model.lift().lift_row(), section.field(|group| group.tags)),
+								],
+							),
+						),
+					],
+				),
 			],
 		)
 	},
@@ -877,6 +892,9 @@ expect {
 ## The topic picker searches the available vocabulary, preserving exact tag names.
 expect matching_topics(Found(["cli", "http", "https"]), " HTTP ") == ["http", "https"]
 
+## A familiar spelling can select the preferred topic.
+expect matching_topics(Found(["postgres", "sqlite"]), "PostgreSQL") == ["postgres"]
+
 ## A malformed topic file does not look like an empty result.
 expect resolve_topics(Loading, "", Ok("broken")) == Failed
 
@@ -923,6 +941,7 @@ expect {
 		title: "Card",
 		kind: Package,
 		tags: ["demo"],
+		keywords: [],
 		url: "https://example.org/card",
 		summary: "Example",
 		preview: "",

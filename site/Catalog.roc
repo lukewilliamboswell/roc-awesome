@@ -1,3 +1,5 @@
+import Topics
+
 ## Shared contract between the static publisher and the Signals app.
 Catalog :: [].{
 	Kind : [
@@ -16,6 +18,7 @@ Catalog :: [].{
 		preview : Str,
 		details : Str,
 		tags : List(Str),
+		keywords : List(Str),
 		path : Str,
 	}
 	Manifest : {
@@ -90,9 +93,11 @@ Catalog :: [].{
 				project.title,
 				project.url,
 				project.summary,
+				Str.join_with(project.keywords, " "),
+				Str.join_with(project.tags.map(Topics.aliases).drop_if(Str.is_empty), " "),
 			],
 			" ",
-		).replace_each("\n", " ").replace_each("\t", " ")
+		).replace_each("\n", " ").replace_each("\r", " ").replace_each("\t", " ")
 		Str.join_with([fields].concat(project.tags).append(""), "\t").with_ascii_lowercased()
 	}
 
@@ -153,7 +158,8 @@ expect {
 	first = {
 		kind: Package,
 		title: "Calendar",
-		tags: ["time"],
+		tags: ["date-time"],
+		keywords: ["recurrence"],
 		url: "https://one.example/calendar",
 		summary: "Gregorian dates",
 		preview: "",
@@ -169,16 +175,22 @@ expect {
 	by_author = {
 		..Catalog.start,
 		term: "DATES  two.example",
-		topic: Tagged("time"),
+		topic: Tagged("date-time"),
 	}
 	actual = {
 		name: Catalog.select({ ..Catalog.start, term: "calendar" }, index).rows,
 		author: Catalog.select(by_author, index).rows,
-		partial_tag: Catalog.select({ ..Catalog.start, topic: Tagged("tim") }, index).rows,
+		alias: Catalog.select({ ..Catalog.start, term: "datetime" }, index).rows,
+		keyword: Catalog.select({ ..Catalog.start, term: "recurrence" }, index).rows,
+		keyword_as_topic: Catalog.select({ ..Catalog.start, topic: Tagged("recurrence") }, index).rows,
+		partial_tag: Catalog.select({ ..Catalog.start, topic: Tagged("time") }, index).rows,
 	}
 	actual == {
 		name: [0, 1],
 		author: [1],
+		alias: [0, 1],
+		keyword: [0, 1],
+		keyword_as_topic: [],
 		partial_tag: [],
 	}
 }

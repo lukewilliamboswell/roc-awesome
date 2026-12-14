@@ -16,6 +16,7 @@ Submission : {
 	url : Url,
 	kind : Str,
 	tags : List(Str),
+	keywords : Try(List(Str), [Missing]),
 	summary : Str,
 	title : Try(Str, [Missing]),
 	docs : Try(Url, [Missing]),
@@ -66,8 +67,11 @@ prepare = |source| {
 		if submission.tags.is_empty() {
 			return Err(MissingTags(url))
 		}
+		if Set.from_list(submission.tags).len() != submission.tags.len() {
+			return Err(DuplicateTag(url))
+		}
 		for tag in submission.tags {
-			if tag.trim().is_empty() or tag.contains("\n") or tag.contains("\t") {
+			if tag.is_empty() or tag != tag.with_ascii_lowercased() or tag.contains(" ") or tag.contains("\n") or tag.contains("\r") or tag.contains("\t") {
 				return Err(InvalidTag({ url, tag }))
 			}
 		}
@@ -97,6 +101,7 @@ prepare = |source| {
 			path,
 			summary: submission.summary,
 			tags: submission.tags,
+			keywords: submission.keywords ?? [],
 			preview: Page.preview(details.description),
 			details: if (body.is_empty()) "" else digest(body),
 		}
@@ -293,6 +298,9 @@ expect prepare("- url: https://example.org/\n  kind: resource\n  summary: Demo\n
 
 ## Entry URLs must use HTTPS.
 expect prepare("- url: http://example.org/\n  kind: resource\n  summary: Demo\n  tags: [demo]").is_err()
+
+## A tag contributes at most one vote for the sidebar on each project.
+expect prepare("- url: https://example.org/\n  kind: resource\n  summary: Demo\n  tags: [web, web]").is_err()
 
 ## A prefix comes before a longer title regardless of ASCII case.
 expect alphabetical("ROc", "roc-parser") == Before

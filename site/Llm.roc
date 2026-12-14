@@ -51,7 +51,8 @@ Llm :: Str.{
 			\\Choose a category or title range to see project summaries and tags.
 			\\Follow a project title in that list for the full entry and examples.
 			\\Use the publisher's complete URL to distinguish projects with the same name.
-			\\Check the publisher's documentation for release URLs and compiler requirements.
+			\\Replace URL placeholders in app headers with release URLs from the publishers.
+			\\Check the publisher's documentation for compiler requirements.
 			\\Contributors supply the examples. The directory does not run them.
 		var $sections = [introduction]
 		var $files = []
@@ -148,6 +149,7 @@ expect {
 		details: "",
 		url: "https://example.org/user/calendar",
 		tags: ["dates"],
+		keywords: [],
 	}
 	files = Llm.catalogue(List.repeat(listing, group_size + 1))
 	match files {
