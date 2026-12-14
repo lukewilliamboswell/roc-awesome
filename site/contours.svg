@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 210" fill="none" stroke="black">
+  <defs>
+    <path id="level" vector-effect="non-scaling-stroke" d="M-98 11C-111-5-94-18-77-19S-51-12-39-23C-13-48 1-36 19-42S40-66 64-54C75-48 70-33 85-29S121-15 106 5C92 25 60 13 46 26S30 53 8 52C-14 51-22 31-43 32S-84 32-98 11Z"/>
+    <g id="ridge" stroke-width=".9">
+      <use xlink:href="#level" transform="scale(.14)"/>
+      <use xlink:href="#level" transform="scale(.225) rotate(3)"/>
+      <use xlink:href="#level" transform="scale(.31) rotate(4)"/>
+      <use xlink:href="#level" transform="scale(.395) rotate(4)"/>
+      <use xlink:href="#level" transform="scale(.48) rotate(3)" stroke-width="1.6"/>
+      <use xlink:href="#level" transform="scale(.565) rotate(2)"/>
+      <use xlink:href="#level" transform="scale(.65) rotate(1)"/>
+      <use xlink:href="#level" transform="scale(.735)"/>
+      <use xlink:href="#level" transform="scale(.82) rotate(-1)"/>
+      <use xlink:href="#level" transform="scale(.905) rotate(-2)" stroke-width="1.6"/>
+      <use xlink:href="#level" transform="scale(.99) rotate(-2.8)"/>
+      <use xlink:href="#level" transform="scale(1.075) rotate(-3.4)"/>
+      <use xlink:href="#level" transform="scale(1.16) rotate(-3.8)"/>
+      <use xlink:href="#level" transform="scale(1.245) rotate(-4)"/>
+      <use xlink:href="#level" transform="scale(1.33) rotate(-4)" stroke-width="1.6"/>
+      <use xlink:href="#level" transform="scale(1.415) rotate(-3.9)"/>
+      <use xlink:href="#level" transform="scale(1.5) rotate(-3.6)"/>
+      <use xlink:href="#level" transform="scale(1.585) rotate(-3.2)"/>
+      <use xlink:href="#level" transform="scale(1.67) rotate(-2.8)"/>
+      <use xlink:href="#level" transform="scale(1.755) rotate(-2.4)" stroke-width="1.6"/>
+      <use xlink:href="#level" transform="scale(1.84) rotate(-2)"/>
+      <use xlink:href="#level" transform="scale(1.925) rotate(-1.6)"/>
+      <use xlink:href="#level" transform="scale(2.01) rotate(-1.2)"/>
+      <use xlink:href="#level" transform="scale(2.095) rotate(-.8)"/>
+      <use xlink:href="#level" transform="scale(2.18) rotate(-.4)" stroke-width="1.6"/>
+      <use xlink:href="#level" transform="scale(2.265)"/>
+    </g>
+  </defs>
+  <use xlink:href="#ridge" transform="translate(736 18) rotate(-16) scale(1.49 1.46)"/>
+  <use xlink:href="#ridge" transform="translate(10 12) rotate(34) scale(1.6 1.85)"/>
+  <use xlink:href="#ridge" transform="translate(1395 30) rotate(112) scale(1.28 1.92)"/>
+</svg>

@@ -21,6 +21,28 @@
 * {box-sizing:border-box}
 html {scrollbar-gutter:stable}
 body {margin:0; font:16px/1.5 "Inter","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg)}
+/* Fade the contour lines around the title and navigation. */
+body::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 0 auto;
+  height:clamp(100px,11vw,155px);
+  background:
+    radial-gradient(ellipse 25% 100% at 50% 0, var(--link) 15%, transparent 100%),
+    radial-gradient(ellipse 21% 100% at left top, var(--link), transparent),
+    radial-gradient(ellipse 22% 100% at right top, var(--link), transparent);
+  mask:url("contours.svg") center top / max(950px,100%) auto no-repeat;
+  opacity:.24;
+  pointer-events:none;
+}
+@media (max-width:830px) {
+  body::before {height:92px; opacity:.16}
+}
+@media (forced-colors:active), print {
+  body::before {display:none}
+}
+
 header,main,footer {width:min(1110px, 90%); margin:auto}
 h1,h2,h3,p {margin:0}
 h1,h2,h3,.brand {color:var(--heading); font:700 1.5rem/1.18 var(--serif); letter-spacing:-.025em}
@@ -29,12 +51,10 @@ button,input {font:inherit; background:none; border:none; padding:0}
 button {cursor:pointer}
 a:hover,button:hover {text-decoration:underline}
 :focus-visible {outline:2px solid var(--link); outline-offset:4px}
-header,nav,.brand,.search,.toolbar,.presentation,.pages,.metadata,.snippet>div {display:flex; align-items:center}
+header,nav,.search,.toolbar,.presentation,.pages,.metadata,.snippet>div {display:flex; align-items:center}
 header {justify-content:space-between; padding:32px 0 24px; border-bottom:2px solid var(--heading)}
-.brand {white-space:nowrap; gap:15px; font-size:clamp(1.8rem,3.5vw,2.75rem); letter-spacing:-.045em}
+.brand {white-space:nowrap; font-size:clamp(1.8rem,3.5vw,2.75rem); letter-spacing:-.045em}
 .brand:hover {text-decoration:none}
-.brand::before {content:""; width:1.32em; height:1.26em; background:url("mark.svg") center/contain no-repeat}
-[data-theme="dark"] .brand::before {filter:brightness(1.5)}
 nav {white-space:nowrap; gap:26px; font-size:15px; font-weight:550}
 .theme {display:grid; place-items:center; height:32px; width:32px; color:var(--ink)}
 .theme::before,.search::before {content:""; background:currentColor; width:20px; height:20px; flex:none; mask:var(--icon) center/contain no-repeat}
@@ -154,7 +174,7 @@ pre {overflow:auto; margin:0; padding:16px 20px}
 }
 @media(max-width:680px) {
   header {padding:18px 0 14px}
-  .brand {font-size:clamp(22px,6vw,26px); gap:7px}
+  .brand {font-size:clamp(22px,6vw,26px)}
   nav {font-size:14px; gap:6px}
   nav a[href*="github.com"] {display:none}
   .search {height:45px; padding:0 11px; gap:9px}
@@ -174,7 +194,6 @@ pre {overflow:auto; margin:0; padding:16px 20px}
 }
 @media(max-width:375px) {
   .brand {font-size:20px}
-  .brand::before {width:1.1em}
   .types {grid-template-columns:1fr}
   nav {gap:4px; font-size:13px}
 }

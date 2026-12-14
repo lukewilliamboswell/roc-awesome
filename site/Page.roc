@@ -76,7 +76,7 @@ document = |{ title, content, markdown }| {
 		\\<meta name="viewport" content="width=device-width, initial-scale=1">
 		\\<title>${title} · Roc Awesome</title>
 		\\<link rel="stylesheet" href="../style.css">
-		\\<link rel="icon" href="../mark.svg">
+		\\<link rel="icon" href="../favicon.svg">
 		\\<link rel="describedby" href="../llms.txt">
 		\\<link rel="alternate" type="text/markdown" href="${escape(markdown)}">
 		\\<script src="../ui.js"></script>

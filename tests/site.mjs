@@ -18,10 +18,20 @@ function read(path, parent = base) {
   return bytes.toString('utf8');
 }
 
+const stylesheets = new Set();
 function checkHtml(path) {
   const html = read(path);
   for (const [, target] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    if (!target.startsWith('https://')) read(target, new URL(path, base));
+    if (target.startsWith('https://')) continue;
+    const url = new URL(target, new URL(path, base));
+    if (target.endsWith('.css')) {
+      if (stylesheets.has(url.href)) continue;
+      stylesheets.add(url.href);
+      // The app and detail pages load the same CSS from different directories.
+      for (const [, asset] of read(url.href).matchAll(/url\("([^"]+)"\)/g)) {
+        if (!asset.startsWith('data:')) read(asset, url);
+      }
+    } else read(url.href);
   }
 }
 

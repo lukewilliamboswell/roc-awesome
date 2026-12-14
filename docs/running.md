@@ -55,9 +55,10 @@ terminal or file viewer using the output directory and rebuild from
 The site uses the light and dark palettes from roc-automation’s
 [documentation stylesheet](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/site.css)
 and [syntax highlighter](https://github.com/lukewilliamboswell/roc-automation/blob/c554614bc0fe370558c10845ba94e9ef355fe11e/tools/roc-docs/SyntaxHighlight.roc).
-The colors live in `site/style.css`. The site uses installed fonts and
-local SVGs. It starts with the browser’s color preference and remembers
-a manual choice on that device.
+The colors live in `site/style.css`. The header uses `contours.svg` as a mask
+for the theme’s link color. The pattern fades out above the results and
+disappears in print and forced colors mode. The site starts with the
+browser’s color preference and remembers a manual choice on that device.
 
 ## GitHub Pages
 

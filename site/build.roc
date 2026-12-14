@@ -188,7 +188,8 @@ cache_headers = || {
 		"/llms.txt",
 		"/p/*",
 		"/style.css",
-		"/mark.svg",
+		"/favicon.svg",
+		"/contours.svg",
 		"/ui.js",
 	].map(|path| "${path}\n  Cache-Control: no-cache")
 	immutable = ["/${Catalog.object_root}/*", "/assets/*"].map(|path|
@@ -231,7 +232,8 @@ main! = |_args| {
 	for asset in [
 		"style.css",
 		"ui.js",
-		"mark.svg",
+		"favicon.svg",
+		"contours.svg",
 	] {
 		write!({ name: asset, content: Path.read_utf8!(Path.utf8(asset))? })?
 	}
