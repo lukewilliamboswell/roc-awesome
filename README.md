@@ -3,10 +3,13 @@
 
 Platforms, packages, resources and showcases for the Roc programming language.
 
-The [searchable directory](docs/running.md) and [Markdown index](docs/llms.md)
-both use [index.yaml](index.yaml). To add or update a project, follow the
-[entry guide](docs/entry-template.md). Each pull request builds the site.
-The lists below remain available during the spike.
+To add or update a project, edit [index.yaml](index.yaml) using the
+[entry guide](docs/entry-template.md). Each pull request builds the
+searchable directory and [Markdown index](docs/llms.md) from that file.
+You can [run the directory locally](docs/running.md) to preview your changes.
+
+The lists below are a snapshot of the original collection. New entries
+belong in the YAML file only.
 
 This repository uses the [Universal Permissive License 1.0](LICENSE).
 Listed projects have their own licences.
