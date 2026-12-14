@@ -1,9 +1,8 @@
-# Draft an entry for Roc Awesome
+# Add a project to Roc Awesome
 
-Use this template for a project or resource that helps people using the
-current Roc compiler. Edit `index.yaml` in the root of the Roc Awesome
-repository and open a pull request. A new release alone needs no edit.
-The publisher maintains release and compatibility information.
+Add your project to `index.yaml` and open a pull request. The directory
+covers the current Roc compiler. Keep release and compatibility information
+on the project site so a new release alone needs no edit here.
 
 ## Copy this block
 
@@ -16,7 +15,7 @@ Choose one kind from `package`, `platform`, `tool`, `template`, `showcase` or
 - url: "https://github.com/lukewilliamboswell/roc-signals"
   kind: "platform"
   summary: "Build interactive browser apps in Roc and WebAssembly."
-  tags: ["web", "ui", "wasm"]
+  tags: ["web", "ui", "wasm", "reactive", "browser", "frontend", "signals"]
   title: "Roc Signals"
   docs: "https://lukewilliamboswell.github.io/roc-signals/docs/guide/"
   examples: "https://lukewilliamboswell.github.io/roc-signals/examples/"
@@ -39,35 +38,32 @@ help readers.
 
 ## Optional description
 
-Give a reader a detail that helps them decide whether to try the project.
-For example, the roc-xlsx entry explains that cells hold text, so a postcode
-like `0800` keeps its leading zero. Skip the description when the summary
-already covers what you know.
-You can include inline code and fenced code blocks. Mark Roc examples with
-`roc` for syntax highlighting. This fictional chart package illustrates
-how to show a small input alongside the explanation.
+Write for someone who hasn't heard of the project. Start with a problem
+they might have, then show what goes in and what comes out. Explain any
+unfamiliar terms. If a limitation could rule the project out, mention it
+early. A short example often helps more than a list of functions.
+
+For example, the roc-xlsx entry explains why writing text to a spreadsheet
+keeps the leading zero in a postcode. This excerpt uses a fenced Roc block
+so the site can highlight the code and offer a copy button.
 
 ````yaml
-- url: "https://example.org/alice/roc-charts"
-  kind: "package"
-  summary: "Plot time series as SVG charts."
-  tags: ["charts", "svg"]
   description: |-
-    Use this package to add charts to a static report. Pass a list of
-    observations and save the resulting SVG alongside the report.
+    `Xlsx.create` turns rows of text into an Excel workbook. It returns
+    bytes you can save to disk or send as a download.
 
-    A missing reading leaves a gap in the line. In this example the sensor
-    went offline at noon, then recorded a real zero at 2 pm.
+    The workbook has one sheet. All cells hold text, so the postcode
+    for Darwin keeps its leading zero. This writer omits formulas and
+    styles. The example imports the package under the name `xlsx`.
 
     ```roc
-    readings = [
-        { hour: 11, value: Reading(3) },
-        { hour: 12, value: Missing },
-        { hour: 13, value: Missing },
-        { hour: 14, value: Reading(0) },
-    ]
+    import xlsx.Xlsx
+
+    deliveries = Xlsx.create({
+        headers: ["Town", "Postcode"],
+        rows: [["Darwin", "0800"], ["Sydney", "2000"]],
+    })
     ```
-  examples: "https://example.org/alice/roc-charts/examples"
 ````
 
 Keep the summary useful on its own. The description appears on the detail
@@ -96,9 +92,11 @@ tutorials in your docs. Use `examples` to link to visual material on your site.
 4. Describe what someone can do in one sentence. Mention a required platform
    if the publisher specifies one. Prefer concrete terms such as “Parse CSV
    files into records” over claims like “The best parser for Roc”.
-5. Reuse relevant tags from similar entries. Aim for two or three lowercase
-   topics. Skip generic tags like `roc`, unrelated search terms and lists of
-   every exported module.
+5. Think about what someone would type to find the project. Include the
+   task, formats and technologies that distinguish it. For example, someone
+   looking for roc-xlsx might search for `excel`, `spreadsheets` or `export`.
+   Reuse lowercase tags from related entries. Skip generic tags such as
+   `roc` and unrelated search terms.
 6. Include optional links only when they give readers a useful next step.
    Omit missing fields. Keep links in the dedicated fields. The description
    renderer supports paragraphs, headings, emphasis, inline code and fenced
@@ -118,5 +116,7 @@ for examples.
 > only supports the old Rust compiler, leave it out. Ask me about missing
 > required facts or unclear scope. Omit unsupported optional details. Reuse
 > relevant tags and write a short, factual summary. Include a description
-> only when I supply the material. Do not fetch packages, run builds, invent
-> links or infer compatibility. Show the proposed change for my review.
+> that explains the problem, a concrete use case and relevant constraints
+> for a reader new to the project. Use only the material I supply.
+> Do not fetch packages, run builds, invent links or infer compatibility.
+> Show the proposed change for my review.
