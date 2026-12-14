@@ -465,6 +465,35 @@
 
     After compiling the app, run `roc-cfw sync --check` to catch configuration problems before uploading. The `deploy` command uses Wrangler to upload a new version and can make requests to selected URLs to check the result. The deployment guide explains when it can roll back a failed update.
 
+- url: "https://github.com/phagenlocher/roc-color"
+  kind: "package"
+  title: "roc-color"
+  summary: "Style terminal output with ANSI colors, bold text, italics and underlining."
+  tags: ["terminal", "cli", "formatting"]
+  keywords: ["truecolor", "rgb", "colours"]
+  docs: "https://phagenlocher.github.io/roc-color/"
+  examples: "https://github.com/phagenlocher/roc-color/tree/main/examples"
+  description: |-
+    A test runner can print a bold red `FAIL` next to the name of a failing test. Pass the styles and the label to `formatWith`. It returns a string with the terminal escape codes included, ready to print alongside the rest of the message.
+
+    You can choose named colors, pick from a 256-color palette or supply an RGB value in decimal or hex. The terminal determines which colors it can display.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        color: "<roc-color URL>",
+    }
+
+    import pf.Stdout
+    import color.Color exposing [bold, formatWith, red]
+
+    main! = |_args| {
+        label = formatWith([bold, red], "FAIL")
+        Stdout.line!("${label} expected 4, got 5")?
+        Ok({})
+    }
+    ```
+
 - url: "https://github.com/niclas-ahden/roc-crc32"
   kind: "package"
   title: "roc-crc32"
