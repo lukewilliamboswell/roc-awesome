@@ -1,0 +1,1410 @@
+- url: "https://github.com/lukewilliamboswell/aoc"
+  kind: "showcase"
+  title: "Advent of Code"
+  summary: "Luke Boswell’s Roc solutions to the annual December programming puzzles."
+  tags: ["learning", "exercises", "cli"]
+  keywords: ["puzzles", "algorithms"]
+  examples: "https://github.com/lukewilliamboswell/aoc/tree/main/2024"
+  description: |-
+    Advent of Code is a series of programming puzzles. Each one gives you a story, a small example and a personal input file. You can solve it in any language. Luke Boswell’s collection has a separate Roc program for each day he’s solved.
+
+    The first puzzle of 2024 gives you two lists of location IDs and asks how far apart the lists are. Try it yourself before reading `2024/01.roc` if you want to avoid spoilers.
+
+    Each program reads standard input. To compare answers, save your puzzle input as `input.txt` and run this command from the repository root.
+
+    ```sh
+    roc 2024/01.roc < input.txt
+    ```
+
+- url: "https://github.com/roc-lang/basic-cli"
+  kind: "platform"
+  title: "basic-cli"
+  summary: "A platform for command-line apps that need files, processes or network access."
+  tags: ["cli", "filesystem", "processes", "network"]
+  keywords: ["sqlite", "http"]
+  docs: "https://roc-lang.github.io/basic-cli/main/"
+  examples: "https://github.com/roc-lang/basic-cli/tree/main/examples"
+  description: |-
+    A Roc platform supplies the operations your program needs to interact with the outside world. Choose basic-cli for a program you run from a terminal. It can read command-line arguments, open files and start other processes on Linux, macOS and Windows.
+
+    The platform includes an HTTP client and SQLite, so you could download a dataset and save it to a local database. The Snake game in `terminal-app-snake.roc` shows how an interactive terminal app handles keyboard input.
+
+    To count unfinished tasks in a Markdown checklist, save this as `tasks.roc` and replace `<basic-cli URL>` with the platform URL from a release. Run `roc tasks.roc < tasks.md`. Each line that starts with `- [ ]` counts as an open task, including indented ones.
+
+    ```roc
+    app [main!] { pf: platform "<basic-cli URL>" }
+
+    import pf.OsStr
+    import pf.Stdin
+    import pf.Stdout
+
+    open_tasks : Str -> U64
+    open_tasks = |text| text.split_on("\n")
+        .keep_if(|line| line.trim().starts_with("- [ ]"))
+        .len()
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        text = Str.from_utf8(Stdin.read_to_end!()?)?
+        Stdout.line!("Open tasks: ${open_tasks(text).to_str()}")
+    }
+
+    ## Completed tasks and headings do not count.
+    expect open_tasks("# Release\n- [x] Build\n- [ ] Publish") == 1
+    ```
+
+- url: "https://lukewilliamboswell.github.io/basic-ssg/"
+  kind: "platform"
+  title: "basic-ssg"
+  summary: "Generate a static site from Markdown or a page format you define in Roc."
+  tags: ["web", "static-sites", "markdown", "publishing"]
+  source: "https://github.com/lukewilliamboswell/basic-ssg"
+  examples: "https://github.com/lukewilliamboswell/basic-ssg/tree/main/examples-release"
+  description: |-
+    A static site generator turns source files into finished pages before anyone visits the site. For a blog, you might keep one Markdown file per post and use Roc to wrap each article in the same navigation and page layout.
+
+    The platform finds source files, renders Markdown by default and writes the finished pages to an output directory. Your program controls the HTML and can supply a decoder for other input formats. The release examples include the app header you need to try this with your own content.
+
+- url: "https://github.com/roc-lang/basic-webserver"
+  kind: "platform"
+  title: "basic-webserver"
+  summary: "An HTTP server for HTML pages, JSON APIs and live updates in the browser."
+  tags: ["web", "servers", "http", "sqlite"]
+  docs: "https://roc-lang.github.io/basic-webserver/"
+  examples: "https://github.com/roc-lang/basic-webserver/tree/main/examples"
+  description: |-
+    Write a Roc function that takes an HTTP request and returns a response. For example, a form handler could save a new task to SQLite and return an updated list as HTML. For live status updates, server-sent events let the server keep sending data over an open connection.
+
+    The platform calls `init!` once at startup and `respond!` for each request. Several handlers can run at the same time. They share a read-only context, so changes that need to persist across requests belong in a database or another service.
+
+- url: "https://github.com/GW-Jack/concave"
+  kind: "platform"
+  title: "concave"
+  summary: "A web backend that sends fresh query results to browsers when data changes."
+  tags: ["web", "database", "reactive", "websocket", "postgres"]
+  keywords: ["realtime", "full-stack"]
+  examples: "https://github.com/GW-Jack/concave/tree/main/examples"
+  description: |-
+    Concave lets a browser subscribe to the result of a Roc query. In a chat app, for example, the query could return the messages in one room. When someone posts a message, the other people in the room see it without refreshing or polling the server.
+
+    You write queries and updates in Roc. A JavaScript client subscribes to each query over a WebSocket, a connection that stays open between browser and server. Switching rooms changes the subscription. You can run the app locally or use PostgreSQL for storage.
+
+- url: "https://github.com/lukewilliamboswell/embed-roc-in-dotnet"
+  kind: "resource"
+  title: "embed-roc-in-dotnet"
+  summary: "A demonstration of calling a Roc program from a .NET application."
+  tags: ["bindings", "platforms", "tools"]
+  keywords: ["csharp", "c#", "ffi", "embedding"]
+  description: |-
+    In this demo, a C# application runs a Roc program inside the same process. The build combines the Roc program and a small adapter into a shared library. The application loads that library through `RocPlugin` and provides a `RocHost` each time the program runs.
+
+    The host passes in command-line arguments, handles standard input and output, then receives an exit code. The author published it as a one-off demonstration. To expose individual operations from your own library, you’d define those calls in the platform interface.
+
+- url: "https://exercism.org/tracks/roc"
+  kind: "resource"
+  title: "Exercism"
+  summary: "A free Roc practice track with small coding problems, tests and mentoring."
+  tags: ["learning", "exercises", "testing"]
+  source: "https://github.com/exercism/roc"
+  description: |-
+    Exercism gives you a problem to solve and a set of tests that describe the expected behavior. In the Darts exercise, you turn the coordinates of a throw into a score. Another exercise asks you to find the nth prime.
+
+    Once your solution passes, you can ask a mentor for feedback on how you approached the problem. The source repository contains the exercise materials if you want to see how a particular test works or contribute a new exercise.
+
+- url: "https://github.com/roc-lang/roc/tree/main/src/glue/src"
+  kind: "resource"
+  title: "Host glue scripts"
+  summary: "The compiler’s code generators for connecting Roc platforms to native hosts."
+  tags: ["bindings", "platforms", "code-generation", "tools"]
+  keywords: ["ffi"]
+  docs: "https://github.com/roc-lang/roc/blob/main/src/glue/README.md"
+  description: |-
+    A platform’s host is the part that talks to the operating system. Both sides need to agree on how to pass arguments and return values when they call each other. The generated code that connects them is called glue.
+
+    The `roc glue` command reads a platform’s type information and passes it to a script that writes source files for the host. The compiler repository includes generators for C, Rust and Zig. Use them as examples when adding support for a different language.
+
+- url: "https://github.com/roc-lang/http"
+  kind: "package"
+  title: "http"
+  summary: "HTTP request and response types you can share between a platform and an API client."
+  tags: ["web", "http", "network"]
+  examples: "https://github.com/roc-lang/http/tree/main/examples"
+  description: |-
+    The `Request` type represents an HTTP method like `GET` along with the URL, headers and any bytes in the body. The `Response` type holds the result that comes back from the server. Your platform supplies the function that sends the request over the network.
+
+    Suppose you’re writing a client for a weather service. Your package can build the request and read the response with these shared types. If the client accepts a send function as an argument, a test can supply a saved forecast or simulate a timeout, even when the service is offline.
+
+- url: "https://github.com/niclas-ahden/joy"
+  kind: "platform"
+  title: "Joy"
+  summary: "A full-stack web framework for sharing Roc views and API definitions across client and server."
+  tags: ["web", "ui", "html"]
+  keywords: ["frontend"]
+  docs: "https://niclas-ahden.github.io/joy/"
+  examples: "https://niclas-ahden.github.io/joy/editor/index.html"
+  description: |-
+    Joy lets you build an interactive browser app in Roc and pair it with a Roc backend of your choice. For a shopping cart, the two sides can share one record type. If you rename the quantity field on the server, the compiler can point out which parts of the cart view still use the old name.
+
+    The frontend follows the Elm Architecture. A click sends a message such as `AddItem` to an update function. That function returns the next state of the cart, and a view function describes how the page should look with that state. Try the linked playground to see the pieces together.
+
+- url: "https://github.com/niclas-ahden/joy-html"
+  kind: "package"
+  title: "joy-html"
+  summary: "HTML elements and event handlers for Joy, with a renderer you can use on any Roc server."
+  tags: ["web", "html", "ui"]
+  keywords: ["frontend", "server-rendering"]
+  description: |-
+    Build a page as a tree of Roc values. A button, for example, can have a text label and a message to send when someone clicks it. Joy connects the event handlers in the browser. On the server, the renderer leaves those handlers out of the HTML.
+
+    You can also render HTML without running Joy. Use `Html.render` for a fragment or `Html.ssr_document` for a complete page with a doctype. Here the renderer turns the ampersand in the menu item into `&amp;`.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        html: "<joy-html URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdout
+    import html.Html
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        menu = Html.div([], [Html.text("Fish & chips")])
+        Stdout.line!(Html.render(menu))
+    }
+    ```
+
+- url: "https://github.com/thebrandonlucas/kai"
+  kind: "showcase"
+  title: "kai"
+  summary: "A command-line frontend for Nix that reads project configuration written in Roc."
+  tags: ["cli", "build", "nix"]
+  keywords: ["guix"]
+  description: |-
+    Kai reads a project’s `Kaifile.roc` to find out which tools a developer needs and which commands build or test the project. Nix, a package manager, can provide those tools in a shell just for that project. Two projects can use different versions of a tool on the same machine.
+
+    Run `kai shell` to enter the project environment or `kai run` to choose a task. Add `--dry-run` to preview the files Kai would write and the commands it would execute. There’s also a Guix plugin for development shells.
+
+- url: "https://github.com/roc-lang/roc/tree/main/docs/langref"
+  kind: "resource"
+  title: "Language reference"
+  summary: "Detailed rules for Roc syntax, types and program behavior."
+  tags: ["reference", "learning", "types"]
+  keywords: ["modules"]
+  description: |-
+    The language reference is organized by topic for people who already write some Roc. If you’re reading an unfamiliar piece of code, start with the entry for the construct you see. For example, the section on statements explains where you can use `var` to reassign a value.
+
+    Other sections cover questions that go beyond syntax. Look under numbers for overflow and division by zero, or under expressions for how Roc keeps track of references and when it can reuse memory.
+
+- url: "https://github.com/roc-lang/path"
+  kind: "package"
+  title: "path"
+  summary: "Filesystem paths that preserve native Unix and Windows filenames."
+  tags: ["filesystem", "encoding", "windows"]
+  keywords: ["unix", "utf8", "utf-8"]
+  examples: "https://github.com/roc-lang/path/tree/main/examples"
+  description: |-
+    A filename you get from the operating system may contain data that Roc’s UTF-8 strings can’t represent. This package keeps Unix paths as bytes and Windows paths as UTF-16 code units. It also accepts ordinary text paths, so you can join a directory you read from disk with a literal like `"config.txt"`.
+
+    Use `Path.display` to show a path in a message. When you need to reopen the same file, pass the original path through `Path.to_raw` so the platform gets the underlying data.
+
+- url: "https://github.com/lukewilliamboswell/plume"
+  kind: "package"
+  title: "Plume"
+  summary: "Interactive charts built in Roc and drawn in the browser with Plotly.js."
+  tags: ["visualization", "web", "html"]
+  keywords: ["charts"]
+  docs: "https://lukewilliamboswell.github.io/plume/"
+  examples: "https://github.com/lukewilliamboswell/plume#gallery"
+  description: |-
+    Plume lets you describe a chart in Roc. A trace holds a series of data points and tells Plotly.js how to draw them. Combine traces with a layout, then export a complete HTML page or supply JSON to a page you already have.
+
+    The gallery links each chart to its source. For a monitoring dashboard, open the latency chart to see how to leave a gap for missing readings and shade the duration of an incident. Other examples include scatter plots and Sankey diagrams, which show how quantities flow between groups.
+
+- url: "https://github.com/hasnep/pre-commit-roc"
+  kind: "resource"
+  title: "pre-commit-roc"
+  summary: "Git hooks that format, check and test Roc code before a commit."
+  tags: ["automation", "testing", "formatting", "tools"]
+  description: |-
+    A Git hook is a command that runs at a particular step in your Git workflow. With these hooks installed, the pre-commit tool runs Roc commands when you try to commit. If a hook fails or the formatter changes a file, you can review the changes before trying again.
+
+    After installing pre-commit in your repository, choose the `fmt`, `check` or `test` hooks in `.pre-commit-config.yaml`. Each accepts its own `args`, so you can point tests at the application’s entry file and still format individual files.
+
+- url: "https://github.com/roc-lang/release-package"
+  kind: "resource"
+  title: "release-package"
+  summary: "GitHub Actions for publishing Roc package and platform releases."
+  tags: ["publishing", "ci", "github-actions", "tools"]
+  description: |-
+    When you release a Roc package, you publish an archive called a bundle. Other applications use its URL to import the package. These GitHub Actions help you prepare the bundle for testing and publish it alongside release notes. You choose which steps to add to your repository’s workflow.
+
+    For example, `prepare-bundles` can tell GitHub Actions which bundles to test on each operating system. After the tests pass, `publish-release` creates the version tag and GitHub release. Your workflow still chooses the machines that run those jobs and installs the tools they need.
+
+- url: "https://codeberg.org/removewingman/restricted-roc"
+  kind: "platform"
+  title: "restricted-roc"
+  summary: "A Linux command-line platform for programs that limit their own access to the system."
+  tags: ["cli", "linux", "filesystem", "processes"]
+  keywords: ["sandbox", "permissions"]
+  docs: "https://removewingman.codeberg.page/restricted-roc/"
+  description: |-
+    A command-line program may need to read a particular directory at startup and then spend the rest of its time processing text. With restricted-roc, the program can narrow the set of operations it’s allowed to perform as it reaches each stage.
+
+    The platform exposes files, processes and standard input and output. Its `Restricted` module lets the app specify which system operations and paths it needs. The `cat` example shows how to apply restrictions more than once. The platform targets Linux on x86-64 and ARM64.
+
+- url: "https://roc.lynrummy.com/"
+  kind: "showcase"
+  title: "Steve Howell’s Roc projects"
+  summary: "Browser games, a BASIC interpreter and a live chat server, with notes on how they work."
+  tags: ["learning", "games", "web", "graphics"]
+  docs: "https://roc.lynrummy.com/tutorial/"
+  examples: "https://roc.lynrummy.com/safari/"
+  description: |-
+    Steve Howell’s collection pairs programs you can try in the browser with accounts of how he built them. You can play a board game against the computer, plan a delivery route through Seattle or look inside a live chat server.
+
+    For a guided introduction to Roc, open the Safari Ride screensaver and follow the accompanying book. On one stretch of road a cat might cross, a bird might fly over, or nothing might happen. Steve models those alternatives with a tag union, a type that lists the possible cases. The book takes its code samples directly from the program.
+
+- url: "https://github.com/roc-lang/roc"
+  kind: "resource"
+  title: "Roc compiler"
+  summary: "The official compiler repository, standard library reference and runnable Roc examples."
+  tags: ["compiler", "reference", "learning"]
+  docs: "https://www.roc-lang.org/docs/stable/"
+  examples: "https://www.roc-lang.org/examples"
+  description: |-
+    Start here if you want to install Roc or see how the language works. The repository links to the installation guide and tutorial. The examples cover individual language features in small programs you can run and change.
+
+    If you’re trying to find a function, the standard library reference groups operations by type. Look under `List` for `map`, which transforms each item, or `fold`, which combines items into one result. The repository also has a contribution guide for anyone interested in working on the compiler.
+
+- url: "https://github.com/lukewilliamboswell/roc-signals"
+  kind: "platform"
+  title: "Roc Signals"
+  summary: "A reactive UI platform for browser apps written in Roc and compiled to WebAssembly."
+  tags: ["web", "ui", "wasm", "reactive", "signals"]
+  keywords: ["frontend", "browser"]
+  docs: "https://lukewilliamboswell.github.io/roc-signals/docs/guide/"
+  examples: "https://lukewilliamboswell.github.io/roc-signals/examples/"
+  description: |-
+    A signal is a value that part of a page can read, such as the current search term. When the underlying state changes, Roc Signals updates the parts that depend on it. In this directory, for example, choosing a category loads the matching results and updates the list while the search box stays in place.
+
+    The app and its update logic compile to WebAssembly. A small JavaScript runtime applies the changes to the page and handles network requests.
+
+    Use this as `main.roc` in a Roc Signals starter project. Replace `<roc-signals URL>` with the platform URL for that release. Clicking the button adds one, and the label reads the new count through a signal.
+
+    ```roc
+    app [main] { pf: platform "<roc-signals URL>" }
+
+    import pf.Engine
+    import pf.Html
+
+    main : Engine.Program
+    main = Engine.program(counter)
+
+    counter : () -> Engine.Elem(ctx)
+    counter = || Engine.state(0.I64, |count|
+        Html.div("counter", [
+            Html.span_s(count.signal().map(|n| n.to_str()), []),
+            Html.button(
+                "Add one",
+                [],
+                count.update(|n| n + 1),
+            ),
+        ])
+    )
+    ```
+
+- url: "https://github.com/lukewilliamboswell/roc-ansi"
+  kind: "package"
+  title: "roc-ansi"
+  summary: "Terminal colors, cursor movement and keyboard input for interactive command-line tools."
+  tags: ["terminal", "cli", "formatting"]
+  keywords: ["input"]
+  docs: "https://lukewilliamboswell.github.io/roc-ansi/"
+  examples: "https://github.com/lukewilliamboswell/roc-ansi/tree/main/examples"
+  description: |-
+    Terminals recognize special sequences of characters that change the text color or move the cursor. The ANSI package builds those sequences for you. Your platform still handles the actual reading and writing.
+
+    When someone presses an arrow key, for instance, you can move the cursor to the top of a menu and redraw it with the new selection highlighted.
+
+    For a status line, this example imports the package as `ansi` and makes a green label that keeps the terminal’s background color.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        ansi: "<roc-ansi URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdout
+    import ansi.ANSI
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        label = ANSI.color("Ready", { fg: Standard(Green), bg: Default })
+        Stdout.line!(label)
+    }
+    ```
+
+- url: "https://github.com/Karakatiza666/roc-apache-arrow"
+  kind: "package"
+  title: "roc-apache-arrow"
+  summary: "Read Apache Arrow tables from a data stream or directly from a host’s memory."
+  tags: ["serialization", "binary", "streaming"]
+  docs: "https://github.com/Karakatiza666/roc-apache-arrow/blob/main/API.md"
+  examples: "https://github.com/Karakatiza666/roc-apache-arrow/tree/main/examples"
+  description: |-
+    Apache Arrow stores a table one column at a time. For a sales report, for instance, you could read the column of prices without turning every row into a Roc record. If another part of your application already holds the data in Arrow format, the Arrow C Data Interface lets Roc read the existing buffers without a copy.
+
+    When two programs exchange tables as a byte stream, Arrow calls the format IPC, short for interprocess communication. The `Ipc` module reads the stream directly in Roc and gives you the same column types to work with.
+
+- url: "https://github.com/Karakatiza666/roc-app-header"
+  kind: "package"
+  title: "roc-app-header"
+  summary: "Tools for reading imports and editing dependencies in Roc source files."
+  tags: ["parsing", "dependencies", "automation"]
+  keywords: ["versions"]
+  description: |-
+    A Roc app header lists dependencies by name and URL. If you’re writing an editor extension or an update tool, this package can locate an entry and replace its URL while preserving comments and the surrounding layout. You can also scan a file’s imports to see which ones refer to a particular package alias.
+
+    `PackageUrl` extracts the version and content hash from a release URL. When several dependencies request different versions of one package, `Mvs.select` applies Roc’s minimal version selection rules. It picks the highest required version for each group or reports a conflict.
+
+- url: "https://github.com/hasnep/roc-ascii"
+  kind: "package"
+  title: "roc-ascii"
+  summary: "String and character types for formats that guarantee one ASCII character per byte."
+  tags: ["text", "encoding"]
+  keywords: ["bytes"]
+  description: |-
+    ASCII is a small character set that includes English letters, digits and common punctuation. Each character occupies exactly one byte. That makes byte positions useful when a format defines fields by their width. In an ASCII record with an eight-character ID, for example, the next field starts eight bytes in.
+
+    Use these types when the input format guarantees ASCII. For text people enter, including names and addresses, Roc’s built-in `Str` supports the full range of Unicode through UTF-8.
+
+- url: "https://github.com/Karakatiza666/roc-base58"
+  kind: "package"
+  title: "roc-base58"
+  summary: "Base58 encoding for binary data and the hashes in Roc package URLs."
+  tags: ["encoding", "binary"]
+  description: |-
+    Base58 turns a sequence of bytes into text using an alphabet that leaves out similar-looking characters like zero and uppercase O. This package uses the Bitcoin alphabet. If a character falls outside that alphabet, the decoder reports its byte position.
+
+    Roc uses a particular form of Base58 for the 32-byte hash in a release filename. Ordinary `Base58.encode` writes a `1` for each leading zero byte. Use `Base58.encode_hash` for a package filename. It omits those extra digits, so a hash can have fewer than 44 characters.
+
+- url: "https://github.com/niclas-ahden/roc-base64"
+  kind: "package"
+  title: "roc-base64"
+  summary: "Standard and URL-safe Base64 encoders and decoders for binary data."
+  tags: ["encoding", "binary"]
+  docs: "https://niclas-ahden.github.io/roc-base64/"
+  examples: "https://github.com/niclas-ahden/roc-base64/tree/main/examples"
+  description: |-
+    Base64 turns bytes into printable text. You might use it to put a small image in a data URL or include binary data in a JSON document. Decoding gives you bytes. If they contain UTF-8 text, convert them to a Roc string with `Str.from_utf8`.
+
+    Standard Base64 uses `=` for padding. The URL-safe encoder omits padding and replaces `+` and `/` with `-` and `_`. This example encodes the byte 255 both ways. The standard form is `/w==` and the URL-safe form is `_w`.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        base64: "<roc-base64 URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdout
+    import base64.Base64
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        Stdout.line!(Base64.encode([255]))?
+        Stdout.line!(Base64.encode_url([255]))
+    }
+    ```
+
+- url: "https://github.com/lukewilliamboswell/roc-blueprint"
+  kind: "resource"
+  title: "roc-blueprint"
+  summary: "A shared Roc configuration for development environments, builds and CI tasks."
+  tags: ["build", "automation", "ci", "nix", "tools"]
+  keywords: ["tasks"]
+  docs: "https://lukewilliamboswell.github.io/roc-blueprint/"
+  description: |-
+    Blueprint lets you describe a project’s tools and the commands that use them in a typed file called `Blueprint.roc`. A contributor can open a shell with those tools available, and a continuous integration job can run a test task in the same environment.
+
+    For example, you could fetch a particular compiler, use Git from the local machine and take another tool from Nix. Nix is optional. The `blueprint update` command records a fingerprint of each download in `Blueprint.lock` so everyone can verify they received the same files.
+
+- url: "https://github.com/Karakatiza666/roc-cbor"
+  kind: "package"
+  title: "roc-cbor"
+  summary: "Read and write CBOR binary data using the types in your Roc application."
+  tags: ["serialization", "binary", "streaming"]
+  description: |-
+    CBOR is a compact format for structured data. It has many of the same building blocks as JSON and can also store raw bytes. If a device sends a CBOR record of sensor readings, you can describe that record as a Roc type. The compiler derives the functions that read and write the record.
+
+    The reader rejects duplicate keys and reports the byte position of malformed input. For data that won’t fit in memory, the streaming API lets you process a large array one item at a time.
+
+- url: "https://github.com/Karakatiza666/roc-cloudflare-workers"
+  kind: "platform"
+  title: "roc-cloudflare-workers"
+  summary: "A WebAssembly platform for handling web requests on Cloudflare Workers."
+  tags: ["web", "serverless", "wasm", "http"]
+  docs: "https://github.com/Karakatiza666/roc-cloudflare-workers/blob/main/MODULES.md"
+  examples: "https://github.com/Karakatiza666/roc-cloudflare-workers/tree/main/examples"
+  description: |-
+    A Cloudflare Worker is a program that handles incoming requests on Cloudflare’s network. With this platform, you write a request handler in Roc and compile it to WebAssembly. The platform supplies the JavaScript that connects it to the Workers runtime.
+
+    For example, a handler could look up an article in a D1 SQL database, fetch a photo from R2 object storage and cache the response. Several requests can run concurrently in the same Worker instance. Start with `examples/hello` to see a request handler and the files needed to run it.
+
+- url: "https://github.com/Karakatiza666/roc-cloudflare-workers-cli"
+  kind: "resource"
+  title: "roc-cloudflare-workers-cli"
+  summary: "A companion tool for creating and deploying Roc apps on Cloudflare Workers."
+  tags: ["deployment", "serverless", "cli", "tools"]
+  docs: "https://github.com/Karakatiza666/roc-cloudflare-workers-cli/blob/main/docs/deploy.md"
+  description: |-
+    `roc-cfw` prepares projects that use the Roc platform for Cloudflare Workers. It reads the platform URL in your app header to find the right JavaScript files. The `roc-cfw init` command adds a starter program and configuration for Wrangler, Cloudflare’s deployment tool.
+
+    After compiling the app, run `roc-cfw sync --check` to catch configuration problems before uploading. The `deploy` command uses Wrangler to upload a new version and can make requests to selected URLs to check the result. The deployment guide explains when it can roll back a failed update.
+
+- url: "https://github.com/niclas-ahden/roc-crc32"
+  kind: "package"
+  title: "roc-crc32"
+  summary: "The CRC32 checksum used by ZIP archives, gzip streams and PNG images."
+  tags: ["checksums", "streaming", "archives"]
+  keywords: ["compression"]
+  docs: "https://niclas-ahden.github.io/roc-crc32/"
+  examples: "https://github.com/niclas-ahden/roc-crc32/tree/main/examples"
+  description: |-
+    A CRC32 checksum is a 32-bit number calculated from a sequence of bytes. When reading a ZIP entry, for example, you can compare the checksum of its uncompressed contents with the value stored in the archive to catch accidental corruption.
+
+    Pass the bytes to `Crc32.checksum` if you already have them in memory. For a large file, start with `Crc32.empty`, call `Crc32.write` on each chunk and use `finish` to get the result. The package implements the IEEE variant of CRC32. It doesn’t support CRC32C.
+
+- url: "https://github.com/niclas-ahden/roc-database-url"
+  kind: "package"
+  title: "roc-database-url"
+  summary: "A DATABASE_URL parser for PostgreSQL, MySQL and SQLite connection settings."
+  tags: ["database", "parsing", "configuration", "urls", "postgres"]
+  keywords: ["mysql", "sqlite"]
+  docs: "https://niclas-ahden.github.io/roc-database-url/"
+  description: |-
+    A hosted application often gets its database settings in one environment variable called `DATABASE_URL`. This package turns that string into a record you can pass on to your connection code. A SQLite URL gives you a file path, while a PostgreSQL URL can specify a server and database.
+
+    For PostgreSQL and MySQL, `DatabaseUrl.parse` reports a missing host, port, user or database by name. If your app supplies defaults, use `parse_partial` to find out which settings were absent. For example, `postgresql://localhost` supplies a host but leaves the port up to your app.
+
+- url: "https://github.com/niclas-ahden/roc-deflate"
+  kind: "package"
+  title: "roc-deflate"
+  summary: "Raw DEFLATE compression and decompression for byte buffers."
+  tags: ["compression", "binary"]
+  docs: "https://niclas-ahden.github.io/roc-deflate/"
+  description: |-
+    DEFLATE is the compression format used inside many ZIP archives and gzip files. If you're writing a file format reader, you can pass the compressed bytes to this package once you've read the surrounding headers. For a complete ZIP archive, look at roc-zip.
+
+    For writing, choose a compression level between 0 and 12. When you have many small inputs, `Deflate.compress_into` and `Deflate.decompress_into` let you reuse an output buffer. The decoder distinguishes an incomplete stream from corrupt data.
+
+- url: "https://github.com/lukewilliamboswell/roc-docx"
+  kind: "package"
+  title: "roc-docx"
+  summary: "Read and write Word documents (.docx), including comments and tracked changes."
+  tags: ["documents"]
+  docs: "https://lukewilliamboswell.github.io/roc-docx/"
+  examples: "https://lukewilliamboswell.github.io/roc-docx/playground/"
+  description: |-
+    A document review tool can use roc-docx to build a list of open comments alongside the passages they refer to. The package reads each comment's author and date, plus replies and resolution status when the document includes them. You can add a reply or close a thread without changing the paragraph.
+
+    For tracked edits, you can compare how the document would read if you accepted every change or rejected them all. The playground lets you inspect a document locally in your browser.
+
+- url: "https://github.com/lukewilliamboswell/roc-font"
+  kind: "package"
+  title: "roc-font"
+  summary: "Text measurement and glyph placement for TrueType and OpenType fonts."
+  tags: ["fonts", "graphics", "layout", "text"]
+  docs: "https://lukewilliamboswell.github.io/roc-font/"
+  description: |-
+    To center a label on a chart, you need its width in the chosen font. Counting letters misses differences in character widths and the spacing adjustments a font applies to pairs of letters. `Font.sans.width` accounts for that spacing and returns the width in font units. Scale it to the size you plan to draw.
+
+    You can use a built-in font or supply a font file as bytes. For custom rendering, roc-font identifies the glyphs (the shapes a font draws) and where to place them. Your app wraps lines and draws the result.
+
+- url: "https://github.com/lukewilliamboswell/roc-graph-layout"
+  kind: "package"
+  title: "roc-graph-layout"
+  summary: "Graph layouts for custom renderers and a Mermaid diagram renderer for SVG."
+  tags: ["visualization", "graphics", "layout"]
+  docs: "https://lukewilliamboswell.github.io/roc-graph-layout/docs/"
+  examples: "https://lukewilliamboswell.github.io/roc-graph-layout/"
+  description: |-
+    For a dependency diagram, supply the boxes you're drawing and the connections between them. The layout package returns each box's center and a route for each connecting line. The routes end at box boundaries so arrowheads stay visible. Try a layered layout for dependencies or a radial layout for a tree in the browser demo.
+
+    If your input is a text diagram in Mermaid syntax, the companion package can turn it into a standalone SVG with `Mermaid.svg`. That works well for diagrams in generated documentation.
+
+- url: "https://cdn.jasperwoudenberg.com/gregorian.html"
+  kind: "package"
+  title: "roc-gregorian"
+  summary: "Gregorian calendar arithmetic and time calculations with whole-second precision."
+  tags: ["date-time", "formatting"]
+  keywords: ["iso8601", "iso-8601"]
+  description: |-
+    A due date three days after September 28 falls in October. The `Date` type handles the boundary so your app doesn't have to count the days in each month. You can also find the weekday of a date or iterate over the dates in a range.
+
+    The library works in whole seconds and leaves out leap seconds. For calendar calculations you can add days directly, then format the result as an ISO 8601 date.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        gregorian: "<roc-gregorian URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdout
+    import gregorian.Date
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        date = Date.new({
+            year: 2026,
+            month: Sep,
+            day: 28,
+        })?
+        Stdout.line!(date.add(3).iso8601())
+    }
+    ```
+
+- url: "https://github.com/lukewilliamboswell/roc-gui"
+  kind: "platform"
+  title: "roc-gui"
+  summary: "An experimental desktop UI platform for macOS, Windows and Linux (Wayland)."
+  tags: ["desktop", "ui", "macos", "windows", "linux"]
+  keywords: ["gui", "gpui"]
+  docs: "https://lukewilliamboswell.github.io/roc-gui/"
+  examples: "https://github.com/lukewilliamboswell/roc-gui/tree/main/examples"
+  description: |-
+    With roc-gui, you describe a window in terms of your app's state. A file explorer, for example, needs to show the contents of the folder the user has selected. Roc code describes that view and handles interactions. GPUI is the framework that displays it in a native window.
+
+    The repository includes a file explorer and a database browser to study, plus a test runner for UI behavior and performance. The authors are still developing the Roc interface and recommend using the platform for experiments.
+
+- url: "https://github.com/niclas-ahden/roc-hmac"
+  kind: "package"
+  title: "roc-hmac"
+  summary: "Message authentication with HMAC-SHA-256 and key derivation with PBKDF2."
+  tags: ["authentication", "hashing"]
+  keywords: ["cryptography", "sha256"]
+  docs: "https://niclas-ahden.github.io/roc-hmac/"
+  description: |-
+    HMAC lets two parties that share a key check whether a message has changed. For example, a service can send a webhook with a short authentication tag alongside the request body. If the service uses HMAC-SHA-256, this package can compute the tag and compare it with the one you received.
+
+    `Hmac.sha256` returns a 32-byte tag. `Hmac.verify_sha256` accepts the tag as raw bytes. The package also implements PBKDF2-HMAC-SHA-256, a separate operation for deriving a key from a password and salt.
+
+- url: "https://github.com/niclas-ahden/roc-human-readable-file-size"
+  kind: "package"
+  title: "roc-human-readable-file-size"
+  summary: "File sizes in decimal units such as MB or binary units such as MiB."
+  tags: ["formatting", "filesystem"]
+  keywords: ["bytes", "units"]
+  docs: "https://niclas-ahden.github.io/roc-human-readable-file-size/"
+  description: |-
+    A download list is easier to scan when each row shows a size like 12.5 MB. Pass a byte count to `FileSize.format` for decimal units, where 1 kB is 1,000 bytes. Use `FileSize.format_binary` for binary units, where 1 KiB is 1,024 bytes.
+
+    Save this example as `main.roc` and run it from the same directory. It reads its own source file and prints its size with one decimal place and a comma as the decimal separator.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        filesize: "<roc-human-readable-file-size URL>",
+    }
+
+    import pf.OsStr
+    import pf.Path
+    import pf.Stdout
+    import filesize.FileSize
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        bytes = Path.read_bytes!("main.roc")?
+        options = { ..FileSize.defaults, decimal_places: 1, decimal_separator: "," }
+        Stdout.line!(FileSize.format_with(options, bytes.len()))
+    }
+    ```
+
+- url: "https://github.com/imclerran/roc-isodate"
+  kind: "package"
+  title: "roc-isodate"
+  summary: "Parse and format ISO 8601 dates and times, including UTC offsets."
+  tags: ["date-time", "parsing", "formatting"]
+  keywords: ["iso8601"]
+  description: |-
+    If an API returns a timestamp like `2024-03-15T09:30:00`, `DateTime.from_iso_str` turns it into a value with separate date and time components. You can parse strings or UTF-8 bytes. A date such as February 30 produces an `InvalidDayOfMonth` error that a form can show against the day field.
+
+    The package also handles durations. When adding a duration to a clock reading, `Time.add_duration_with_day_offset` reports how many days you crossed. That matters when a shift starts in the evening and ends after midnight.
+
+- url: "https://github.com/grayrest/roc-just"
+  kind: "resource"
+  title: "roc-just"
+  summary: "A Roc port of the just task runner for projects that use a justfile."
+  tags: ["cli", "automation", "build", "tools"]
+  description: |-
+    A justfile gives names to commands you run often in a project. For example, a team can write a recipe called `test` that sets up the environment and runs its test suite. Contributors can then run that recipe without remembering the individual commands.
+
+    This port also gives Roc developers a substantial command-line application to study. The author ran the original project's integration tests against it and lists known differences in the README. One affects settings that contain invalid regular expressions, which can go unreported.
+
+- url: "https://github.com/Karakatiza666/roc-jwt"
+  kind: "package"
+  title: "roc-jwt"
+  summary: "JSON Web Token decoding, claim checks and key selection for apps that verify signatures."
+  tags: ["authentication", "json", "web"]
+  keywords: ["jwk"]
+  description: |-
+    A JSON Web Token carries claims such as who issued it and when it expires. This package reads the compact, signed token format and rejects algorithms outside the list your app accepts. It can also select the matching public key from a JWK Set, the collection of keys an issuer publishes.
+
+    Your app supplies the cryptography. The decoder gives you the exact bytes the issuer signed and the signature to verify. You also supply the clock for time checks. Trust the claims only after both signature verification and claim checks succeed.
+
+- url: "https://github.com/niclas-ahden/roc-maybe"
+  kind: "package"
+  title: "roc-maybe"
+  summary: "An optional value type with helpers for transforming values and supplying defaults."
+  tags: ["types"]
+  keywords: ["tag-unions"]
+  docs: "https://roc-lang.org/faq#option-type"
+  description: |-
+    A contact can have a display name and no nickname. A field of type `Maybe(Str)` can hold either `Just("Jo")` or `Nothing`, so there's no need to reserve a special string to mean missing. Use `map` to transform the nickname if present and `with_default` to fall back to the display name.
+
+    Sometimes you need to know why the value is missing. If a lookup could fail because the contact is unknown or the address book is offline, the author recommends descriptive tags or `Try`. The Roc FAQ explains the tradeoff.
+
+- url: "https://github.com/Karakatiza666/roc-mcp-sdk"
+  kind: "package"
+  title: "roc-mcp-sdk"
+  summary: "Write Model Context Protocol (MCP) servers that run over standard input and output."
+  tags: ["mcp", "servers"]
+  keywords: ["ai", "json"]
+  examples: "https://github.com/Karakatiza666/roc-mcp-sdk/tree/main/examples"
+  description: |-
+    MCP lets tools such as an AI assistant discover functions they can call in another program. For example, you could expose a function that searches a local documentation index. Describe the arguments with a schema, then register a handler that receives the search terms as a Roc record.
+
+    The package also supports resources and reusable prompts. Your app supplies the input and output functions, as the `basic-cli` examples show. The server handles messages sequentially, so a slow handler can delay the next request.
+
+- url: "https://github.com/niclas-ahden/roc-md5"
+  kind: "package"
+  title: "roc-md5"
+  summary: "MD5 checksums for detecting accidental file corruption."
+  tags: ["checksums", "hashing"]
+  docs: "https://niclas-ahden.github.io/roc-md5/"
+  description: |-
+    If an existing archive lists MD5 checksums, you can compare each file against its recorded value after a copy or transfer. `Md5.hash` takes the bytes in one call. For a file too large to hold in memory, start with `Md5.empty()`, write one block at a time and call `finish`.
+
+    The package reads and writes hexadecimal digests, the format used by `md5sum`. Two different files can share the same MD5 digest, so a match cannot establish that a file came from a trusted source.
+
+- url: "https://github.com/lukewilliamboswell/roc-native-android"
+  kind: "platform"
+  title: "roc-native-android"
+  summary: "An experimental way to build Android apps with native widgets and Roc Signals."
+  tags: ["android", "ui", "reactive", "signals"]
+  keywords: ["gui", "mobile", "arm64"]
+  examples: "https://github.com/lukewilliamboswell/roc-native-android/tree/main/examples"
+  description: |-
+    This platform lets a Roc program describe a screen with Android widgets. A signal is a value that changes over time. If a button increments a counter, the text view that displays the count updates while the other widgets stay put.
+
+    The examples go beyond counters. The contacts app searches 10,000 entries and draws only the rows on screen. The to-do list saves your entries between launches. To run an app, you'll need the Android SDK and an arm64 device or emulator.
+
+- url: "https://github.com/lukewilliamboswell/roc-native-macos"
+  kind: "platform"
+  title: "roc-native-macos"
+  summary: "Native macOS apps with AppKit controls and Roc Signals."
+  tags: ["macos", "desktop", "ui", "signals"]
+  keywords: ["gui"]
+  docs: "https://lukewilliamboswell.github.io/roc-native-macos/"
+  examples: "https://lukewilliamboswell.github.io/roc-native-macos/apps.html#the-examples"
+  description: |-
+    AppKit supplies the standard controls you see in Mac applications. In Roc, you describe a view with `Ui` functions and connect each control to the data it displays. When that data changes, the Roc Signals engine updates the controls that use it.
+
+    The starter project is a music player. Follow the playback state through the source to see how the app displays lyrics in time with a song. You can build on Linux or Windows and run the app on an Intel or Apple silicon Mac with macOS 15 or later.
+
+- url: "https://github.com/lukewilliamboswell/roc-native-windows"
+  kind: "platform"
+  title: "roc-native-windows"
+  summary: "Windows desktop apps with Fluent 2 controls and Roc Signals."
+  tags: ["windows", "desktop", "ui", "signals"]
+  keywords: ["gui", "accessibility"]
+  docs: "https://lukewilliamboswell.github.io/roc-native-windows/"
+  examples: "https://github.com/lukewilliamboswell/roc-native-windows/tree/main/examples"
+  description: |-
+    The platform implements Microsoft's Fluent 2 controls in Roc. Roc Signals connects those controls to your app's state, so a view can respond when a user edits a field. The platform also exposes the interface to assistive software through Windows UI Automation.
+
+    The project tool creates a reading list app or a single-file counter. Once you've made changes, use the same tool to package an MSI installer for x64 or ARM64 Windows. You can build on Linux, macOS or Windows and test the installed app on Windows.
+
+- url: "https://github.com/niclas-ahden/roc-non-zero"
+  kind: "package"
+  title: "roc-non-zero"
+  summary: "A number type for functions that require a nonzero argument."
+  tags: ["types", "math", "validation"]
+  docs: "https://niclas-ahden.github.io/roc-non-zero/"
+  description: |-
+    Suppose you read a batch size from a configuration file and use it as a divisor in several functions. Calling `NonZero.new` at the point where you read the setting gives you a chance to report a zero value there.
+
+    The rest of the program can then take a `NonZero(U64)` argument. Each function gets the underlying number with `get` and can use it without repeating the zero check. For a literal divisor, Roc can evaluate the constructor during compilation.
+
+- url: "https://github.com/Pixelsprout/roc-odin-glue"
+  kind: "resource"
+  title: "roc-odin-glue"
+  summary: "Generate Odin bindings for the data and functions a Roc platform shares with its host."
+  tags: ["bindings", "platforms", "code-generation", "tools"]
+  keywords: ["ffi"]
+  examples: "https://github.com/Pixelsprout/roc-odin-glue/tree/main/example"
+  description: |-
+    The host is the native part of a Roc platform that talks to the operating system. If you write it in Odin, both sides need to agree on how records and lists sit in memory and how to call each other's functions.
+
+    Run `roc glue` with the supplied script and the platform's `main.roc`. It writes an Odin file with the layouts and function signatures, including assertions that check sizes and alignment at compile time. The script supports a subset of Roc types. Check the project's supported types before designing the interface.
+
+- url: "https://github.com/niclas-ahden/roc-openapi"
+  kind: "package"
+  title: "roc-openapi"
+  summary: "Check JSON and form request bodies against an OpenAPI 3.x specification."
+  tags: ["web", "http", "validation", "json"]
+  docs: "https://niclas-ahden.github.io/roc-openapi/"
+  description: |-
+    An OpenAPI document describes the requests an HTTP service accepts. If a route requires a name and a list of text tags, this package can flag both a missing name and a number in the tags list. An error path like `/tags/1` identifies the second item.
+
+    Parse the specification once, then pass each request's method, path, content type and body to the validator. It handles JSON and URL-encoded forms. The specification itself must be JSON, so convert it first if you keep it in YAML.
+
+- url: "https://github.com/roc-lang/roc-overlay"
+  kind: "resource"
+  title: "roc-overlay"
+  summary: "Official stable and nightly Roc binaries packaged for Nix."
+  tags: ["compiler", "nix", "tools"]
+  description: |-
+    This Nix flake lets you try Roc in a temporary shell or include it in a project's shared development environment. A flake is a Nix project that declares its inputs and the packages it makes available. This one uses the prebuilt binaries from the Roc project.
+
+    Running `nix shell github:roc-lang/roc-overlay` selects the latest stable release by default. Choose the nightly channel to try a recent change, or pin a particular build so that contributors can reproduce a compiler issue.
+
+- url: "https://github.com/lukewilliamboswell/roc-pandoc"
+  kind: "package"
+  title: "roc-pandoc"
+  summary: "A typed interface for generating documents that Pandoc can convert to other formats."
+  tags: ["documents", "publishing", "serialization"]
+  examples: "https://github.com/lukewilliamboswell/roc-pandoc#example-gallery"
+  description: |-
+    Pandoc converts documents between formats. If you're generating release notes from project data, you can build a document in Roc and let Pandoc write the final file. A single document can supply both a web page and a Word version for review.
+
+    Use `Author` to create headings, lists and formatted paragraphs. For details such as citations or table structure, mix in the lower-level `Pandoc` constructors. Both interfaces produce the same Roc types. Encode the document as JSON and pass it to the Pandoc executable for conversion.
+
+- url: "https://github.com/lukewilliamboswell/roc-parser"
+  kind: "package"
+  title: "roc-parser"
+  summary: "Parsers for CSV, JSON, YAML, Markdown and Roc source, plus tools for writing your own."
+  tags: ["parsing", "csv", "json", "yaml", "markdown"]
+  keywords: ["text", "xml"]
+  docs: "https://lukewilliamboswell.github.io/roc-parser/"
+  examples: "https://github.com/lukewilliamboswell/roc-parser/tree/main/examples"
+  description: |-
+    Roc Awesome uses this package to turn a YAML file into the directory you're browsing. `Yaml` reads the entries, `Markdown` finds example blocks in their descriptions and `RocSyntax` identifies which pieces of code to highlight. You can also combine small parsers to read a format of your own.
+
+    For structured data, you can decode directly into Roc records. Here the return type tells `CSV.decode_str` to read the city name as text and the population as an unsigned integer.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        parser: "<roc-parser URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdout
+    import parser.CSV
+
+    City : { name : Str, population : U64 }
+
+    cities : Str -> Try(List(City), [InvalidCsv(CSV.Error)])
+    cities = |text| CSV.decode_str(text, {})
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        rows = cities("name,population\nPerth,20")?
+        for city in rows {
+            Stdout.line!("${city.name}: ${city.population.to_str()}")?
+        }
+        Ok({})
+    }
+    ```
+
+- url: "https://github.com/lukewilliamboswell/roc-pdf"
+  kind: "package"
+  title: "roc-pdf"
+  summary: "Generate searchable PDF reports and invoices with embedded fonts."
+  tags: ["documents", "fonts", "layout"]
+  docs: "https://lukewilliamboswell.github.io/roc-pdf/manual/"
+  examples: "https://github.com/lukewilliamboswell/roc-pdf/blob/main/docs/gallery.adoc"
+  description: |-
+    For an invoice, your app might need to fit a table of purchases, a total and payment terms onto a variable number of pages. The `Pdf` interface lets you describe the content. The package handles page breaks and embeds the fonts so the reader can see the text even if those fonts aren't installed.
+
+    The result is a list of bytes. A command-line app can write it to disk and a web server can send it as a response. The gallery pairs completed documents with the Roc source that produced them.
+
+- url: "https://github.com/niclas-ahden/roc-pg"
+  kind: "package"
+  title: "roc-pg"
+  summary: "A PostgreSQL client that checks SQL against your database schema at compile time."
+  tags: ["database", "postgres", "sql", "validation"]
+  keywords: ["types"]
+  docs: "https://niclas-ahden.github.io/roc-pg/"
+  examples: "https://github.com/niclas-ahden/roc-pg/tree/main/examples/minimal"
+  description: |-
+    Rename a database column and an old query can break at runtime. With roc-pg, you can catch that mistake when you compile the app. Save a copy of your database structure in `schema.sql` and import it into your Roc app. The package checks SQL literals against that file, so the compiler can spot a missing column without a live database.
+
+    Refresh the file after changing the schema. At runtime, your platform supplies a TCP connection and a source of randomness. The client sends queries and returns rows as Roc records.
+
+- url: "https://github.com/lukewilliamboswell/roc-platform-template-go"
+  kind: "resource"
+  title: "roc-platform-template-go"
+  summary: "A starting point for command-line platforms with a Go host."
+  tags: ["templates", "platforms", "bindings", "cli"]
+  examples: "https://github.com/lukewilliamboswell/roc-platform-template-go/tree/main/examples"
+  description: |-
+    A Roc platform defines which operations an application can ask the system to perform. In this template, Go implements the native side of those operations. It passes command-line arguments to the app, handles UTF-8 text on the standard streams and sets the exit code.
+
+    To see what a Roc app gets, run the release examples with their prebuilt host. To add your own operations, work in the repository checkout. The contributor guide explains how to regenerate the C header that keeps Go and Roc in agreement about their shared types.
+
+- url: "https://github.com/lukewilliamboswell/roc-platform-template-rust"
+  kind: "resource"
+  title: "roc-platform-template-rust"
+  summary: "A command-line platform template for connecting Roc apps to a Rust host."
+  tags: ["templates", "platforms", "bindings", "cli"]
+  docs: "https://lukewilliamboswell.github.io/roc-platform-template-rust/manual/"
+  examples: "https://github.com/lukewilliamboswell/roc-platform-template-rust/tree/main/examples"
+  description: |-
+    If you want a Roc app to call a service implemented in Rust, this template gives you a working example of both sides. The Rust host handles terminal input and output. The Roc application receives its command-line arguments as a list of strings and can return an exit status to the shell.
+
+    Read `cli_args` to see how arguments reach `main!`, then compare `echo` and `echo_multiline` for input handling. The manual covers running the released examples and rebuilding the platform after you change the host.
+
+- url: "https://github.com/lukewilliamboswell/roc-platform-template-zig"
+  kind: "resource"
+  title: "roc-platform-template-zig"
+  summary: "A template for building and distributing Roc platforms with Zig."
+  tags: ["templates", "platforms", "bindings", "build"]
+  keywords: ["cross-compilation"]
+  docs: "https://lukewilliamboswell.github.io/roc-platform-template-zig/"
+  examples: "https://github.com/lukewilliamboswell/roc-platform-template-zig/tree/main/examples"
+  description: |-
+    This template covers the work of packaging native code with a Roc interface so other developers can build apps on it. A Zig host implements operations on behalf of Roc programs. When you change the interface in `platform/main.roc`, follow the manual to regenerate the bindings that connect the two.
+
+    Blueprint provides Zig and the tasks for building and testing the host. The examples in the checkout use your local changes. The release examples point to the published bundle, so you can try the same app as someone who downloads your platform.
+
+- url: "https://github.com/niclas-ahden/roc-playwright"
+  kind: "package"
+  title: "roc-playwright"
+  summary: "Browser automation and end-to-end testing for web apps with Playwright."
+  tags: ["testing", "automation", "browser", "web"]
+  docs: "https://niclas-ahden.github.io/roc-playwright/"
+  description: |-
+    A browser test can click a button, fill out a form and check what appears on the page. Playwright controls the browser, and this package lets you write the test in Roc. Assertions retry until they pass or time out.
+
+    You can also control when a network request finishes. Hold a save request open, check that the button stays disabled, then return an error and inspect what the user sees. You'll need Playwright on your `PATH` and a platform that can start a child process with piped input and output.
+
+- url: "https://github.com/niclas-ahden/roc-prng"
+  kind: "package"
+  title: "roc-prng"
+  summary: "Repeatable sequences of pseudorandom numbers from a single seed."
+  tags: ["random", "math", "simulation"]
+  keywords: ["splitmix64"]
+  docs: "https://niclas-ahden.github.io/roc-prng/"
+  description: |-
+    A randomized test can be hard to debug when the next run picks different inputs. This package uses SplitMix64, a generator that produces the same sequence whenever you start with the same number, called a seed. Record the initial seed when a test fails to replay it.
+
+    Each draw returns a value and the seed for the next draw. For example, `seed.u8(1, 6)` simulates a die roll with both endpoints included. Use a different source for cryptographic applications. SplitMix64 is predictable.
+
+- url: "https://github.com/kili-ilo/roc-random"
+  kind: "package"
+  title: "roc-random"
+  summary: "Combine random number generators to produce lists and records for games or simulations."
+  tags: ["random", "math", "simulation", "games"]
+  docs: "https://kili-ilo.github.io/roc-random/"
+  examples: "https://github.com/kili-ilo/roc-random/tree/main/examples"
+  description: |-
+    A game might need a random encounter with several properties. With roc-random you can describe how to draw each property, then combine those generators into one that returns the whole record. The examples do this for encounters and for colors made of individual bytes.
+
+    Your app supplies the starting seed, a value that determines the sequence of draws. The package can derive independent streams with `seed_variant`. In a game, that lets you change how often you draw a random color without changing which encounters come next.
+
+- url: "https://github.com/lukewilliamboswell/roc-ray"
+  kind: "platform"
+  title: "roc-ray"
+  summary: "A raylib platform for 2D games and interactive graphics on Windows, macOS and Linux."
+  tags: ["games", "graphics", "audio"]
+  keywords: ["2d"]
+  docs: "https://lukewilliamboswell.github.io/roc-ray/"
+  examples: "https://github.com/lukewilliamboswell/roc-ray/tree/main/examples"
+  description: |-
+    RocRay gives your app a window, drawing functions and access to sound and input devices. For a game, your Roc code keeps track of where objects are, responds to keyboard, mouse or gamepad input and decides what to draw each frame. You write the rules for movement and collisions yourself.
+
+    The examples include small arcade games and Pixel Workshop, which generates artwork and sounds in code. The platform draws in 2D. For a desktop app built around standard controls and forms, roc-gui is another option.
+
+- url: "https://github.com/jaredramirez/roc-redis"
+  kind: "package"
+  title: "roc-redis"
+  summary: "A Redis client for binary data, typed commands and batched requests."
+  tags: ["database", "network", "binary"]
+  keywords: ["caching"]
+  docs: "https://jaredramirez.github.io/roc-redis/"
+  examples: "https://github.com/jaredramirez/roc-redis/tree/main/examples"
+  description: |-
+    An app can use Redis to cache the result of an expensive calculation. With roc-redis, a key or value can contain arbitrary bytes, so you can store a serialized record as well as text. Your platform supplies a connection that reads and writes bytes. The package handles the Redis protocol and decodes the replies.
+
+    Use `connection.request!` for a single command. If you already know several keys you need, `connection.batch!` sends the requests together and keeps the replies in order. Other clients can still run commands between yours.
+
+- url: "https://github.com/grayrest/roc-regex"
+  kind: "package"
+  title: "roc-regex"
+  summary: "Regular expressions for searching and replacing text or matching raw bytes."
+  tags: ["text", "regex", "parsing"]
+  keywords: ["bytes"]
+  examples: "https://github.com/grayrest/roc-regex/tree/main/examples"
+  description: |-
+    A regular expression describes a pattern to find in input. You might use one to extract every email address in a log or replace a product code across a file. Roc can compile a literal pattern while building your app, so syntax errors surface before you run it.
+
+    At the first position where a pattern matches, the engine takes the longest match. For example, `a|ab` matches all of `ab`. Parentheses group terms without capturing them.
+
+    Pipe a log file into this program to find lines that contain both `worker` and `timeout`. The `&` operator lets the two terms appear in either order.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        re: "<roc-regex URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdin
+    import pf.Stdout
+    import re.Regex
+
+    pattern : Regex.Pattern
+    pattern = Regex.build(".*timeout.*&.*worker.*")
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        log = Str.from_utf8(Stdin.read_to_end!()?)?
+        for line in log.split_on("\n") {
+            if Regex.is_match_str(pattern, line) {
+                Stdout.line!(line)?
+            }
+        }
+        Ok({})
+    }
+    ```
+
+- url: "https://github.com/Karakatiza666/roc-reify-nightlies"
+  kind: "resource"
+  title: "roc-reify-nightlies"
+  summary: "Experimental compiler builds that let Roc programs inspect pure functions as data."
+  tags: ["compiler", "code-generation", "tools"]
+  keywords: ["reflection", "metaprogramming"]
+  source: "https://github.com/Karakatiza666/roc/tree/reify"
+  description: |-
+    Suppose you want to write a filter in Roc and run it in a database. The reify fork can turn a pure function into a description of its operations. A translator you write in Roc can read that description at compile time and produce SQL. You can still call and test the original function.
+
+    This form of reflection is experimental. The maintainer starts each build by hand. Each release tag pairs the date of the upstream nightly with the fork’s short commit hash.
+
+- url: "https://cdn.jasperwoudenberg.com/rvn.html"
+  kind: "package"
+  title: "roc-rvn"
+  summary: "Raven is a text format for saving and loading data in Roc syntax."
+  tags: ["serialization", "configuration", "parsing"]
+  description: |-
+    A Raven file (`.rvn`) looks like the value you would write directly in a Roc program. The format supports records, lists and tags, so you can keep the same names and structure when data moves between a file and your app. It can represent values that contain no functions.
+
+    For a settings file, you can write colors in hex and leave comments next to the values. Here the theme and panel names are tags.
+
+    ```rvn
+    {
+        theme: Dark,
+        accent: 0x7c38f5,
+        panels: [Outline, Preview],
+    }
+    ```
+
+- url: "https://github.com/Karakatiza666/roc-s2-geometry"
+  kind: "package"
+  title: "roc-s2-geometry"
+  summary: "Find nearby places and index geographic coordinates with Google’s S2 geometry library."
+  tags: ["geometry", "math", "search"]
+  keywords: ["spatial", "maps"]
+  docs: "https://karakatiza666.github.io/roc-s2-geometry/"
+  examples: "https://github.com/Karakatiza666/roc-s2-geometry/tree/main/examples"
+  description: |-
+    S2 divides the surface of a sphere into cells. Each cell has a 64-bit identifier and can split into smaller cells for finer detail. That lets you group nearby places at different scales, even on opposite sides of the 180° meridian.
+
+    For a store finder, save each store’s cell ID in a database index. To look for stores within two kilometers of a customer, cover the search circle with cells and query their ID ranges. Check the actual distance of each candidate because cells along the edge can extend beyond the circle.
+
+- url: "https://github.com/niclas-ahden/roc-scram"
+  kind: "package"
+  title: "roc-scram"
+  summary: "Client-side SCRAM-SHA-256 authentication for database drivers and other network clients."
+  tags: ["authentication", "database", "network"]
+  keywords: ["postgres"]
+  docs: "https://niclas-ahden.github.io/roc-scram/"
+  examples: "https://github.com/niclas-ahden/roc-scram/tree/main/examples"
+  description: |-
+    Some servers ask clients to prove they know a password through a series of messages. SCRAM is one such protocol. This package handles the client side of the SHA-256 variant, which `roc-pg` uses when connecting to PostgreSQL.
+
+    If you’re writing a driver, the package builds the outgoing messages and checks the replies, including the server’s final proof. Your driver handles the connection and carries those messages. The example walks through a recorded exchange so you can follow both sides without running a database.
+
+- url: "https://github.com/Karakatiza666/roc-semver"
+  kind: "package"
+  title: "roc-semver"
+  summary: "Parse semantic versions and decide which releases satisfy a dependency’s version range."
+  tags: ["dependencies", "versions", "parsing"]
+  keywords: ["publishing"]
+  description: |-
+    A dependency might accept several releases. You can use `Semver` to read a version’s major, minor and patch numbers and compare releases in order. `VersionReq` parses a constraint and tests individual versions against it.
+
+    The caret rule follows npm and Cargo. It keeps the first nonzero component fixed, so `^0.2.3` accepts `0.2.9` and excludes `0.3.0`. This package always excludes prereleases from range matches. You can also combine comparisons to set an explicit lower and upper bound.
+
+- url: "https://github.com/niclas-ahden/roc-sendgrid"
+  kind: "package"
+  title: "roc-sendgrid"
+  summary: "An email client for SendGrid with support for templates and attachments."
+  tags: ["email", "web", "http"]
+  docs: "https://niclas-ahden.github.io/roc-sendgrid/"
+  examples: "https://github.com/niclas-ahden/roc-sendgrid/tree/main/examples"
+  description: |-
+    SendGrid delivers email on behalf of your application. For a receipt, you can supply the subject and message directly or pass order details to a template you keep in SendGrid. The package also handles attachments such as a PDF invoice.
+
+    Your app supplies the HTTP function and an API key. Delivery requires a verified sender address. To see what the client would send, open the attachment example. It substitutes a function that prints the request without contacting SendGrid.
+
+- url: "https://github.com/niclas-ahden/roc-spec"
+  kind: "package"
+  title: "roc-spec"
+  summary: "Run integration tests in parallel with a separate environment for each worker."
+  tags: ["testing", "integration-testing", "automation"]
+  keywords: ["postgres"]
+  docs: "https://niclas-ahden.github.io/roc-spec/"
+  examples: "https://github.com/niclas-ahden/roc-spec/tree/main/examples"
+  description: |-
+    A test in roc-spec is a standalone Roc app. The runner discovers files named `*_test.roc`, starts them in parallel and uses their exit codes to decide which tests passed. You can also run one file on its own while debugging.
+
+    For a web app, give each worker a separate server port and database so one test can change data without disturbing another worker. Helpers wait for servers to start and can roll back database changes after a test. The examples use `niclas-ahden/basic-cli` for platform operations.
+
+- url: "https://github.com/lukewilliamboswell/roc-star"
+  kind: "platform"
+  title: "roc-star"
+  summary: "Find inputs that break pure Roc functions and measure how their performance scales."
+  tags: ["testing", "performance"]
+  keywords: ["benchmarking", "profiling", "fuzzing", "state-machines"]
+  docs: "https://lukewilliamboswell.github.io/roc-star/"
+  examples: "https://github.com/lukewilliamboswell/roc-star/tree/trunk/examples"
+  description: |-
+    Start with a rule that should hold for any input. The JSON example asks whether encoding a number and decoding it again always returns the same number. The fuzzer tries generated inputs to find one that breaks the rule. You can replay a failure after fixing the code.
+
+    For behavior that depends on earlier events, describe a state machine and explore sequences of actions. You can also measure how long a function takes as the input grows. `Star.suite` saves results and failing inputs in a SQLite report.
+
+- url: "https://www.npmjs.com/package/roc-syntax-mcp"
+  kind: "resource"
+  title: "roc-syntax-mcp"
+  summary: "AI coding assistants can search Roc functions by type and look up language rules."
+  tags: ["mcp", "search", "reference", "tools"]
+  keywords: ["formatting"]
+  source: "https://github.com/Karakatiza666/roc-syntax-mcp"
+  description: |-
+    If you know what a function should take and return but can’t remember its name, your coding assistant can search by type. This server uses the Model Context Protocol (MCP), a way for tools to make information and operations available to an assistant.
+
+    The server includes the language reference, built-in functions and the APIs for `basic-cli` and `basic-webserver`. Plugins add other packages and platforms. Once connected, the assistant can also check and format Roc code. The server runs locally with Node.js or Bun.
+
+- url: "https://github.com/Karakatiza666/roc-tar"
+  kind: "package"
+  title: "roc-tar"
+  summary: "Read a tar archive in chunks and keep only the files you need."
+  tags: ["archives", "streaming", "filesystem"]
+  description: |-
+    A tar archive bundles files together in sequence. You can read it in chunks of any size, so you don’t need to hold the whole archive in memory. As each header arrives, your code sees the path, size and entry type and decides whether to collect the contents.
+
+    For example, list every file in a bundle and keep just `main.roc`. You can cap the bytes you collect and skip large assets. The reader supports ustar, pax and GNU long names. For compressed archives such as `.tar.zst`, feed the reader the output of a separate decompressor.
+
+- url: "https://github.com/lukewilliamboswell/roc-time"
+  kind: "package"
+  title: "roc-time"
+  summary: "Calendar arithmetic, recurring meetings and free time between bookings."
+  tags: ["date-time", "scheduling"]
+  keywords: ["time-zones"]
+  docs: "https://lukewilliamboswell.github.io/roc-time/"
+  description: |-
+    A date on an invoice, an exact timestamp and a span of time have different meanings. The package gives them separate types. You can calculate when a payment falls due or schedule a weekly meeting across clock changes.
+
+    For a booking calendar, subtract busy intervals from opening hours to find the remaining free slots. A room open between 9 am and 5 pm with a booking between 10 am and noon has two gaps. A booking includes its start and excludes its end, so another meeting can begin at noon.
+
+- url: "https://github.com/Karakatiza666/roc-toml"
+  kind: "package"
+  title: "roc-toml"
+  summary: "Read and edit TOML configuration files while preserving comments and formatting."
+  tags: ["configuration", "parsing", "serialization"]
+  description: |-
+    TOML is a text format for settings grouped into named sections. A parsed document keeps the original text alongside the values. You can look up a nested setting by its key path, or generate a new file by printing a table of values.
+
+    Suppose a command in your tool changes a project’s default port. `Toml.replace` leaves every byte outside the value untouched, so the diff shows just that edit. You can also rename, add or remove settings. Parse errors include a line and column.
+
+- url: "https://github.com/grayrest/roc-tower-platform"
+  kind: "platform"
+  title: "roc-tower-platform"
+  summary: "An experimental HTTP server platform for pure request handlers backed by SQLite."
+  tags: ["web", "servers", "database", "http", "sqlite"]
+  examples: "https://github.com/grayrest/roc-tower-platform/tree/main/examples"
+  description: |-
+    The platform takes care of network requests and database access. Your handler receives the data it needs and returns a response plus a list of actions. For example, a handler for editing an article could receive the existing article and return the updated text with instructions to save it.
+
+    Required database writes run together in a transaction. If one fails, the platform rolls back the group. Optional work can run after the response goes out.
+
+    This platform needs the compiler patches in the author’s fork. The examples include a small server and a larger application with authentication.
+
+- url: "https://github.com/niclas-ahden/roc-url"
+  kind: "package"
+  title: "roc-url"
+  summary: "Parse and compare web addresses, or build relative links with encoded parameters."
+  tags: ["web", "urls", "parsing", "encoding"]
+  docs: "https://niclas-ahden.github.io/roc-url/"
+  examples: "https://github.com/niclas-ahden/roc-url/tree/main/examples"
+  description: |-
+    Use `Url` for HTTP and HTTPS addresses. It normalizes them for comparison and gives you a choice of parsers. A strict parser catches a missing scheme in a configuration file. The more forgiving one accepts a bare domain typed into a search box and assumes HTTPS.
+
+    Choose `Uri` for relative links, other schemes or cases where the original bytes matter. This program prints `/search?q=tag%20unions`, with the space encoded as `%20`.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        url: "<roc-url URL>",
+    }
+
+    import pf.OsStr
+    import pf.Stdout
+    import url.Uri
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        search = Uri.parse("/search").append_param("q", "tag unions")
+        Stdout.line!(Uri.to_str(search))
+    }
+    ```
+
+- url: "https://github.com/jaredramirez/roc-uuid"
+  kind: "package"
+  title: "roc-uuid"
+  summary: "A UUID parser and generator for random, name-based and time-ordered identifiers."
+  tags: ["identifiers", "random", "parsing"]
+  docs: "https://jaredramirez.github.io/roc-uuid/"
+  examples: "https://github.com/jaredramirez/roc-uuid/tree/main/examples"
+  description: |-
+    A UUID is a 128-bit identifier you can create independently in different parts of an application. Use version 4 for a random ID or versions 3 and 5 when the same name in the same namespace should produce the same ID. Version 8 allows a custom layout.
+
+    For records you want to sort by creation time, version 7 includes a timestamp. If you issue several IDs in one millisecond, `next_v7` keeps them in order. Your app supplies the time and randomness, so tests can use repeatable inputs.
+
+- url: "https://github.com/niclas-ahden/roc-vcr"
+  kind: "package"
+  title: "roc-vcr"
+  summary: "Record HTTP requests and responses once, then replay them in offline tests."
+  tags: ["testing", "http", "integration-testing"]
+  docs: "https://niclas-ahden.github.io/roc-vcr/"
+  examples: "https://github.com/niclas-ahden/roc-vcr/tree/main/examples"
+  description: |-
+    A test for an API client may need the same response on every run. Pass the HTTP function into your client so tests can substitute roc-vcr. In recording mode it sends a request to the service and saves the exchange in a JSON file called a cassette.
+
+    The default mode replays recorded responses locally. A missing interaction fails the test, so a CI run won’t unexpectedly contact the service. You can name extra fields to redact. Review the recording before sharing it with your team.
+
+- url: "https://github.com/roc-lang/roc-vscode"
+  kind: "resource"
+  title: "roc-vscode"
+  summary: "The Roc extension for Visual Studio Code adds type information and runs tests in the editor."
+  tags: ["editors", "lsp", "testing", "tools"]
+  keywords: ["syntax-highlighting"]
+  description: |-
+    As you edit, the extension shows errors and completions using the language server built into the Roc compiler. Hover over a name to see its inferred type. A code action can add that type to your file as an annotation. You can also jump to a definition or run the current file’s tests from the title bar.
+
+    The language server starts in trusted workspaces. In restricted mode, the extension still highlights, formats and folds Roc code. Highlighting also works inside Roc code blocks in Markdown.
+
+- url: "https://github.com/lukewilliamboswell/roc-wasm4"
+  kind: "platform"
+  title: "roc-wasm4"
+  summary: "Build WebAssembly games for the WASM-4 virtual console."
+  tags: ["games", "wasm", "graphics", "audio"]
+  keywords: ["sprites"]
+  docs: "https://lukewilliamboswell.github.io/roc-wasm4/"
+  examples: "https://github.com/lukewilliamboswell/roc-wasm4/tree/main/examples"
+  description: |-
+    WASM-4 runs small games compiled to WebAssembly. Your Roc app uses the platform’s `W4` module to draw on the screen, read controls and play sounds. A separate module helps with sprites, the small images used for characters and objects. Games can also save data between sessions.
+
+    Start with the example for drawing text and handling mouse input. To see how a complete game fits together, open Snake. The WASM-4 command-line tool `w4` can run the compiled game in a browser or a native window.
+
+- url: "https://github.com/Karakatiza666/roc-websocket"
+  kind: "package"
+  title: "roc-websocket"
+  summary: "WebSocket clients and servers for apps that exchange messages over a persistent connection."
+  tags: ["network", "web", "websocket", "servers"]
+  keywords: ["realtime"]
+  examples: "https://github.com/Karakatiza666/roc-websocket/tree/master/examples"
+  description: |-
+    A WebSocket connection lets either side send a message whenever it has new data. A chat server, for example, can deliver a new message immediately while the browser keeps the same connection open.
+
+    Your platform adapter provides the network operations. If it supplies a stream of bytes, the package handles the initial handshake, assembles messages that arrive in pieces and answers pings. Some platforms already deliver whole messages. They can use the shared types directly. The `sans_io.roc` example demonstrates an exchange without opening a socket.
+
+- url: "https://github.com/niclas-ahden/roc-xlsx"
+  kind: "package"
+  title: "roc-xlsx"
+  summary: "Turn headers and rows of text into a single-sheet Excel workbook."
+  tags: ["documents", "spreadsheets"]
+  keywords: ["export"]
+  docs: "https://niclas-ahden.github.io/roc-xlsx/"
+  examples: "https://github.com/niclas-ahden/roc-xlsx/tree/main/examples"
+  description: |-
+    Use this writer when someone needs a spreadsheet they can open in Excel, such as a shipping list or an export of customer records. `Xlsx.create` takes a header row and rows of values. It returns bytes you can save to disk or send as a download.
+
+    Every cell holds text, so postal codes keep their leading zeros. The workbook has a single sheet and omits formulas, number formatting and styles. This program writes a two-column delivery list to `deliveries.xlsx` in the current directory.
+
+    ```roc
+    app [main!] {
+        pf: platform "<basic-cli URL>",
+        xlsx: "<roc-xlsx URL>",
+    }
+
+    import pf.OsStr
+    import pf.Path
+    import xlsx.Xlsx
+
+    main! : List(OsStr) => Try({}, _)
+    main! = |_args| {
+        deliveries = Xlsx.create({
+            headers: ["Town", "Postcode"],
+            rows: [["Darwin", "0800"], ["Sydney", "2000"]],
+        })
+        Path.write_bytes!("deliveries.xlsx", deliveries)
+    }
+    ```
+
+- url: "https://github.com/niclas-ahden/roc-xml"
+  kind: "package"
+  title: "roc-xml"
+  summary: "An XML writer for complete documents and individual fragments."
+  tags: ["serialization", "documents", "text"]
+  docs: "https://niclas-ahden.github.io/roc-xml/"
+  description: |-
+    Build a tree of elements, attributes and text, then render it as UTF-8. For example, a catalog could have one element for each book, with an ID attribute and a title. The writer escapes text such as an ampersand in a title. You can render just one book or include the XML declaration for a complete document.
+
+    `Element.new` reports invalid names and characters that XML forbids. If the input can change, `Element.new_lossy` can repair names and drop or replace invalid characters.
+
+- url: "https://github.com/niclas-ahden/roc-zip"
+  kind: "package"
+  title: "roc-zip"
+  summary: "Create and extract ZIP and ZIP64 archives with optional DEFLATE compression."
+  tags: ["archives", "compression", "filesystem"]
+  docs: "https://niclas-ahden.github.io/roc-zip/"
+  description: |-
+    To bundle several reports into one download, give `Zip.create` a list of paths and the bytes for each file. You can store the files unchanged or choose how much time to spend compressing them. If compression fails to shrink a file, the writer stores it as is.
+
+    The reader handles both stored and compressed entries in the same archive. ZIP64 support allows files and archives larger than 4 GB. For raw DEFLATE data inside other formats, see `roc-deflate`.
+
+- url: "https://github.com/D35P4C1T0/rocboy"
+  kind: "platform"
+  title: "rocboy"
+  summary: "A Game Boy and Game Boy Color emulator with its own Roc platform for x86-64 Linux."
+  tags: ["games", "graphics", "audio", "linux"]
+  keywords: ["emulation"]
+  description: |-
+    RocBoy recreates the timing of the handheld’s processor, graphics and sound hardware. The emulator itself uses pure Roc functions. Its custom platform connects that code to SDL2, a library that handles the window, controls and audio. The repository shows how a platform can serve the needs of a single application.
+
+    For an interactive session, the emulator reads the cartridge image to choose the hardware model. You can also run a test cartridge image (ROM) without a window for a fixed number of frames and capture the final image and serial output.
+
+- url: "https://ageron.github.io/roclet/"
+  kind: "resource"
+  title: "Roclet"
+  summary: "A browser notebook where changes to Roc code update the results that depend on it."
+  tags: ["learning", "browser", "reactive", "tools"]
+  keywords: ["markdown", "wasm"]
+  source: "https://github.com/ageron/roclet"
+  examples: "https://ageron.github.io/roclet/web/edit.html?example=csv-attachments"
+  description: |-
+    A Roclet notebook puts editable blocks of Roc code next to notes, equations and charts. These blocks are called cells. When you change a value, Roclet recalculates the cells that use it, even if they appear earlier on the page.
+
+    In the café sales demo, replace the attached CSV file and see how the report changes. You can also import a package and try its functions without setting up a local project. The notebook runs in your browser. Save it as Markdown or export a runnable Roc script.
+
+- url: "https://github.com/mpizenberg/rocsat"
+  kind: "package"
+  title: "rocsat"
+  summary: "Find a set of true or false choices that satisfies a list of constraints."
+  tags: ["logic", "math", "cli"]
+  keywords: ["sat", "solver"]
+  description: |-
+    Suppose a schedule must put each talk in one time slot, and talks with the same speaker can’t overlap. Represent each possible placement as a yes or no choice. Group those choices into logical rules called clauses. A Boolean satisfiability (SAT) solver looks for a set of answers that obeys all the rules.
+
+    In Roc, you can keep the clauses and try different assumptions across runs. If a single problem has no solution, the command-line tool can write a proof in DRAT format for another tool to verify.
+
+- url: "https://github.com/roc-lang/setup-roc"
+  kind: "resource"
+  title: "setup-roc"
+  summary: "A GitHub Action that installs Roc and caches builds and test results."
+  tags: ["ci", "github-actions", "compiler", "tools"]
+  keywords: ["automation"]
+  description: |-
+    When a pull request starts a workflow, this action makes the Roc compiler available on the runner. It works on Linux, macOS and Windows. Pin a release or a specific nightly to keep a team on the same compiler, or follow the latest nightly to try upcoming changes.
+
+    The action saves a cache after a successful job so later runs can reuse work. The sample workflow adds a step to save results even when the job fails. Tests that already passed can then stay cached while you fix the failure.
+
+- url: "https://github.com/hassox/termigan"
+  kind: "showcase"
+  title: "termigan"
+  summary: "Embed a live terminal in a web page with a Roc interpreter for terminal control codes."
+  tags: ["terminal", "web", "wasm", "websocket"]
+  keywords: ["canvas"]
+  docs: "https://github.com/hassox/termigan/blob/master/docs/api.md"
+  description: |-
+    Termigan displays terminal output inside a web page. Your app supplies the output stream and handles the connection to the remote process. Roc code compiled to WebAssembly interprets control sequences such as cursor movements and color changes. The browser draws the result on a canvas.
+
+    For a dashboard that shows someone else’s session, mirror mode scales the display while the remote terminal keeps its rows and columns. In fit mode, dragging a pane changes how many characters fit on a line and can resize the remote terminal.
+
+- url: "https://github.com/obust/terrocotta"
+  kind: "package"
+  title: "Terrocotta"
+  summary: "An experimental library for building native interfaces on the roc-ray graphics platform."
+  tags: ["desktop", "ui", "graphics", "layout"]
+  keywords: ["gui", "raylib"]
+  docs: "https://github.com/obust/terrocotta/blob/main/docs/architecture.md"
+  examples: "https://github.com/obust/terrocotta/tree/main/examples"
+  description: |-
+    Terrocotta uses a model to hold application state. A button click sends a message, an update function changes the model, and the view describes what to draw. This pattern is called model-view-update. A port of the Clay layout engine arranges boxes, text, images and canvases before roc-ray draws them.
+
+    The counter example shows the full cycle for a single button press. The editor demo adds a file explorer and tabs. The built-in widgets are experimental, so expect to write some controls yourself.
+
+- url: "https://github.com/faldor20/tree-sitter-roc"
+  kind: "resource"
+  title: "tree-sitter-roc"
+  summary: "A Tree-sitter grammar for parsing and highlighting Roc code in Helix and Neovim."
+  tags: ["editors", "parsing", "tree-sitter", "tools"]
+  keywords: ["syntax-highlighting"]
+  description: |-
+    Tree-sitter builds a tree of the code in a file and updates it as you type. The grammar describes how Roc syntax fits together. Editor queries then pick out parts of that tree, such as strings and comments, for highlighting.
+
+    For Helix, the README walks through registering the grammar and installing the matching queries. For Neovim, it covers the `nvim-treesitter` plugin. If you’re writing an editor extension, the grammar and queries give you a starting point for recognizing Roc syntax.
+
+- url: "https://github.com/roc-lang/unicode"
+  kind: "package"
+  title: "unicode"
+  summary: "Unicode text processing for counting visible characters and decoding UTF-8 streams."
+  tags: ["text", "encoding", "streaming"]
+  keywords: ["utf8"]
+  docs: "https://roc-lang.github.io/unicode"
+  examples: "https://github.com/roc-lang/unicode/tree/main/examples"
+  description: |-
+    One character on screen can contain several Unicode code points. A letter and a separate accent, for example, belong together. The package can split a string into grapheme clusters, the groups you need when shortening a name without cutting off an accent or splitting an emoji.
+
+    The examples include a command-line app that limits the length of a display name. Another decodes a stream of UTF-8 bytes even when a character spans two chunks. There are also examples for finding places where a line can wrap.
+
+- url: "https://github.com/lukewilliamboswell/weaver"
+  kind: "package"
+  title: "Weaver"
+  summary: "Parse command-line arguments into typed records and generate help text."
+  tags: ["cli", "parsing"]
+  keywords: ["terminal"]
+  docs: "https://lukewilliamboswell.github.io/weaver/"
+  examples: "https://github.com/lukewilliamboswell/weaver/tree/main/examples"
+  description: |-
+    Suppose a deployment command accepts a target environment, a list of files and a flag for a dry run. Weaver lets you describe those inputs together in a Roc record builder. Your app receives a record with the parsed values, so the rest of the code can work with named fields.
+
+    The same declarations drive the `--help` output and the messages people see when they pass invalid arguments. The deployment example shows both a successful parse and a usage error.
+
+- url: "https://github.com/h2000/zed-roc"
+  kind: "resource"
+  title: "zed-roc"
+  summary: "Roc language support in Zed, including syntax highlighting and completions."
+  tags: ["editors", "lsp", "tree-sitter", "tools"]
+  keywords: ["syntax-highlighting"]
+  description: |-
+    The extension connects two tools to the Zed editor. Tree-sitter recognizes Roc syntax so the editor can color your code. The language server built into the Roc compiler supplies completions, marks errors and shows type information when you hover over a name.
+
+    Zed needs to find the `roc` executable on your `PATH` to start that server. If highlighting works but type information is missing, the README shows where to look in Zed’s logs to see which extension is running.
