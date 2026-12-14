@@ -1,0 +1,56 @@
+name: Roc Awesome
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: roc-lang/setup-roc@c4ad532054c48a3a67f9eba42371d9b02e0dee55
+        with:
+          version: '0.1.0'
+          cache: 'false'
+      - name: Check the Roc app and catalogue builder
+        working-directory: site
+        run: |
+          roc fmt --check main.roc Directory.roc Catalog.roc Page.roc Llm.roc build.roc signals.roc
+          roc test --opt=dev main.roc
+          roc test --opt=dev build.roc
+      - name: Build the site
+        working-directory: site
+        run: |
+          roc signals.roc build --no-prerender
+          roc build.roc
+      - name: Check generated links under the project path
+        run: node tests/site.mjs
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
