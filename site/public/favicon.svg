@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#1f5c43">
-  <style>@media (prefers-color-scheme: dark) { svg { fill: #98cca0 } }</style>
-  <path d="M0 1Q7 1 9 7L10 6Q12 3 14 5L16 6 13 7Q11 15 1 15L5 9Q2 7 0 1Z"/>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #98cca0 }
+      .folds { fill: #639b76 }
+    }
+  </style>
+  <path d="M0 1 7 3 10 8 12 4 16 6 13 7 9 12 0 15 5 9Z"/>
+  <path class="folds" fill="#498768" d="M0 1 7 3 10 8Z M0 15 5 9 10 8Z"/>
 </svg>
