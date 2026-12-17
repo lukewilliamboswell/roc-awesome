@@ -1101,6 +1101,57 @@
 
     This form of reflection is experimental. The maintainer starts each build by hand. Each release tag pairs the date of the upstream nightly with the fork’s short commit hash.
 
+- url: "https://github.com/Karakatiza666/roc-reify-squealbee"
+  kind: "package"
+  title: "roc-reify-squealbee"
+  summary: "Write typed SQL queries as Roc lambdas over records, with drivers for PostgreSQL and SQLite on basic-cli and basic-webserver."
+  tags: ["database", "sql", "postgres", "sqlite"]
+  keywords: ["query builder", "migrations", "duckdb", "mysql", "sql server"]
+  docs: "https://karakatiza666.github.io/roc-reify-squealbee/"
+  examples: "https://github.com/Karakatiza666/roc-reify-squealbee/tree/main/examples"
+  description: |-
+    This package needs the reify fork of the Roc compiler (see roc-reify-nightlies). The official compiler cannot build it.
+
+    Ergonomic, zero-boilerplate and strongly typed query builder for common SQL dialects with an extensive plugin system.
+
+    You declare tables using plain Roc records, and write filters, joins and projections as ordinary Roc lambdas over them. The package uses compile-time reflection (reifying) to write the SQL for the dialect that the table's type names. Run-time values are always bound parameters. Typed keys catch a join of a post's key against an author's key before the program runs.
+
+    ```roc
+    top_posts = |min, n|
+        Sql.from(posts)
+            .join(authors, |p, a| p.author == a.id)
+            .filter(|(p, _)| p.score >= min)
+            .order_by(|(p, _)| p.score, Desc)
+            .limit(n)
+            .select(|(p, a)| { title: p.title, by: a.name })
+            .ready()
+    ```
+
+    The package also writes schemas and migration files from the row types. It writes the SQL of DuckDB, MySQL and SQL Server too, for a driver of your own. The PostgreSQL driver has no TLS, so use it on the same host, on a private network or through a tunnel. The tutorial is seven short apps on in-memory SQLite that need no server.
+
+- url: "https://github.com/Karakatiza666/roc-reify-surrealdb"
+  kind: "package"
+  title: "roc-reify-surrealdb"
+  summary: "Define SurrealDB tables, queries and constraints as Roc functions over plain records, and run them over WebSocket or HTTP."
+  tags: ["database", "websocket"]
+  keywords: ["surreal", "orm", "surrealql", "live queries", "migrations"]
+  examples: "https://github.com/Karakatiza666/roc-reify-surrealdb/tree/main/examples"
+  description: |-
+    This package needs the reify fork of the Roc compiler (see roc-reify-nightlies). The official compiler cannot build it.
+
+    Ergonomic, zero-boilerplate and strongly typed query builder for SurrealDB 4.
+
+    Each table is a Roc record type, and each filter, projection or database constraint is an ordinary Roc function over that record. The package translates the function into SurrealQL, so the same function can also check your seed rows and run in your tests. Values get encoded as CBOR on the wire.
+
+    ```roc
+    in_city : CityParam, Owner -> Bool
+    in_city = |p, o| o.address.city == p.city
+
+    Surreal.from(owners).filter_by(in_city).select(owner_card).prepare({ city: "Oslo" })
+    ```
+
+    The schema comes from the row types, with assertions, unique indexes, events and permissions, and the package writes migrations. It also covers full-text and vector search, geometry and live queries. Sessions run over WebSocket on basic-cli or basic-webserver, or over HTTP.
+
 - url: "https://cdn.jasperwoudenberg.com/rvn.html"
   kind: "package"
   title: "roc-rvn"
