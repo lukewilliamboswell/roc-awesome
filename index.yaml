@@ -265,6 +265,18 @@
 
     After installing pre-commit in your repository, choose the `fmt`, `check` or `test` hooks in `.pre-commit-config.yaml`. Each accepts its own `args`, so you can point tests at the application’s entry file and still format individual files.
 
+- url: "https://lukewilliamboswell.github.io/roc-automation/release-compatibility.html"
+  kind: "resource"
+  title: "release-compatibility"
+  summary: "Check if your latest published Roc release still works with new Roc versions."
+  tags: ["ci", "github", "testing", "tools"]
+  keywords: ["nightly", "compatibility", "workflow", "regressions"]
+  source: "https://github.com/lukewilliamboswell/roc-automation/blob/main/.github/workflows/release-compatibility.yml"
+  description: |-
+    When a new Roc compiler comes out, your repo's main branch might be tested right away, while your last published release quietly breaks for users. This reusable GitHub Actions workflow downloads your latest published release and runs its examples against the latest Roc release (or a nightly) on the runners you choose.
+
+    If something fails, it updates a single tracking issue in your repository instead of opening a new one every day. It never changes your compiler pins, opens pull requests or publishes releases.
+
 - url: "https://github.com/roc-lang/release-package"
   kind: "resource"
   title: "release-package"
@@ -563,6 +575,25 @@
     DEFLATE is the compression format used inside many ZIP archives and gzip files. If you're writing a file format reader, you can pass the compressed bytes to this package once you've read the surrounding headers. For a complete ZIP archive, look at roc-zip.
 
     For writing, choose a compression level between 0 and 12. When you have many small inputs, `Deflate.compress_into` and `Deflate.decompress_into` let you reuse an output buffer. The decoder distinguishes an incomplete stream from corrupt data.
+
+- url: "https://lukewilliamboswell.github.io/roc-automation/roc-docs.html"
+  kind: "resource"
+  title: "roc-docs"
+  summary: "Turn Markdown or AsciiDoc into a docs website, PDF and Markdown export."
+  tags: ["documentation", "tools", "markdown", "publishing"]
+  keywords: ["asciidoc", "pdf", "mermaid", "llms", "static-site"]
+  source: "https://github.com/lukewilliamboswell/roc-automation/tree/main/tools/roc-docs"
+  description: |-
+    Writing docs for a Roc project usually means choosing between a simple Markdown README and setting up a whole web toolchain. `roc-docs` takes a folder of Markdown or AsciiDoc files and builds a static website, a searchable PDF, plain Markdown copies of each page and an `llms.txt` index in one command.
+
+    It ships as a single executable and needs no Roc compiler, browser, LaTeX or external fonts for ordinary builds. Local PNG images and Mermaid diagrams are rendered directly. You only need a Roc compiler if you also ask it to generate API docs from your source code.
+
+    ```sh
+    roc-docs build --workspace . --docs-directory docs --entrypoint index.adoc \
+      --output-directory .docs-out --pdf-filename project.pdf --docs-version 1.2
+    ```
+
+    AsciiDoc input supports a focused subset of Asciidoctor, and files must use LF line endings.
 
 - url: "https://github.com/lukewilliamboswell/roc-docx"
   kind: "package"
@@ -987,6 +1018,28 @@
     This template covers the work of packaging native code with a Roc interface so other developers can build apps on it. A Zig host implements operations on behalf of Roc programs. When you change the interface in `platform/main.roc`, follow the manual to regenerate the bindings that connect the two.
 
     Blueprint provides Zig and the tasks for building and testing the host. The examples in the checkout use your local changes. The release examples point to the published bundle, so you can try the same app as someone who downloads your platform.
+
+- url: "https://lukewilliamboswell.github.io/roc-automation/policy.html"
+  kind: "resource"
+  title: "roc-policy"
+  summary: "A linter and spell checker for Roc repositories."
+  tags: ["tools", "ci", "documentation", "testing"]
+  keywords: ["lint", "linter", "spelling", "typos", "unused", "crash", "imports"]
+  source: "https://github.com/lukewilliamboswell/roc-automation/tree/main/tools/roc-policy"
+  description: |-
+    The Roc compiler doesn't catch everything you might want to keep out of a repository, like a leftover `...` placeholder, an unused import, a typo in a doc comment or a test that only checks `expect True`. `roc-policy` scans your Roc files, Markdown and AsciiDoc and reports those problems with line and column numbers.
+
+    It ships as a single executable with no Roc compiler, Python or Git needed for source checks, and reads its settings from `Blueprint.roc`. You can turn on its default rules with one line and override individual checks or disable them for generated files and fixtures.
+
+    ```roc
+    repository_policy = {
+        schema_version: 2,
+        roots: ["package", "docs"],
+        profiles: [{ name: "base", builtin: "roc-package", version: 2 }],
+    }
+    ```
+
+    It only reads syntax, so it can't infer types or follow values across files. It also includes a separate command to check that `roc test` ran every top-level `expect` in your repo.
 
 - url: "https://github.com/niclas-ahden/roc-playwright"
   kind: "package"
