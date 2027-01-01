@@ -1591,3 +1591,15 @@
     The extension connects two tools to the Zed editor. Tree-sitter recognizes Roc syntax so the editor can color your code. The language server built into the Roc compiler supplies completions, marks errors and shows type information when you hover over a name.
 
     Zed needs to find the `roc` executable on your `PATH` to start that server. If highlighting works but type information is missing, the README shows where to look in Zed’s logs to see which extension is running.
+
+- url: "https://gitlab.com/markcc1/roccsg"
+  kind: "package"
+  title: "RocCSG"
+  summary: "Constructive solid geometry (CSG) library for roc"
+  tags: ["csg", "geometry", "3dprinting"]
+  keywords ["csg", "bsp" ]
+  description: |- 
+    A constructive solid geometry (CSG) library for ROC, implemented using 
+    binary splitting planes (BSP). This is intended to allow you to use roc 
+    instead of OpenSCAD for defining 3d-printable models. 
+
